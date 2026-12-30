@@ -9,6 +9,7 @@ Projeto novo e independente, sem vínculo com o projeto anterior.
 - Cinco hostis com perseguição e ataque básico.
 - Instalação militar ampliada com torre de observação, posto de comando, caminhão militar e posições de sacos de areia.
 - Progressão da missão: neutralizar os cinco hostis, localizar a baliza verde e entrar na zona de extração para concluir a operação.
+- Esquadrão visual com Helena, Marcos e Victor, modelos 3D procedurais identificados por nome e acompanhamento de Rafael em formação.
 - HUD com objetivo, vida e munição.
 
 ## Controles
@@ -34,7 +35,7 @@ O repositório inclui um workflow GitHub Actions para importar, validar a inicia
 2. Ajustar interface para diferentes proporções de tela.
 3. Melhorar movimentação, combate e IA.
 4. Criar campanha, aliados, veículos e objetivos.
-5. Implementar aliados controlados por IA, novas áreas e objetivos de campanha.
+5. Dar aos aliados navegação com obstáculos, comportamento tático e participação no combate; ampliar novas áreas e objetivos de campanha.
 6. Integrar modelos 3D, rigging, animações, texturas PBR e áudio profissional.
 7. Otimizar e testar em aparelhos Android.
 
