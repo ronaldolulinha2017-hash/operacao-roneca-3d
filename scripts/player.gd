@@ -8,6 +8,7 @@ signal hit_confirmed
 @export var walk_speed := 5.2
 @export var sprint_speed := 8.0
 @export var mouse_sensitivity := 0.0022
+@export var touch_sensitivity := 0.0035
 @export var max_health := 100
 @export var magazine_size := 30
 
@@ -21,9 +22,9 @@ var third_person := false
 var reloading := false
 var fire_cooldown := 0.0
 var pitch := 0.0
+var mobile_move := Vector2.ZERO
 var camera_pivot: Node3D
 var camera: Camera3D
-var weapon: MeshInstance3D
 
 func _ready() -> void:
 	health = max_health
@@ -56,30 +57,39 @@ func _build_body() -> void:
 	camera_pivot.position.y = 1.55
 	add_child(camera_pivot)
 	camera = Camera3D.new()
-	camera.position = Vector3(0.0, 0.0, 0.0)
 	camera.current = true
 	camera_pivot.add_child(camera)
 	_set_camera_mode()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		pitch = clampf(pitch - event.relative.y * mouse_sensitivity, -1.35, 1.35)
-		camera_pivot.rotation.x = pitch
+		_apply_look(event.relative * mouse_sensitivity)
+	elif event is InputEventScreenDrag:
+		var viewport_size := get_viewport().get_visible_rect().size
+		if event.position.x > viewport_size.x * 0.48 and event.position.y < viewport_size.y - 205.0:
+			_apply_look(event.relative * touch_sensitivity)
 	if event is InputEventKey and event.pressed and event.keycode == KEY_V:
-		third_person = !third_person
-		_set_camera_mode()
+		toggle_camera()
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		fire_weapon()
 
+func _apply_look(delta: Vector2) -> void:
+	rotate_y(-delta.x)
+	pitch = clampf(pitch - delta.y, -1.35, 1.35)
+	camera_pivot.rotation.x = pitch
+
+func set_mobile_move(value: Vector2) -> void:
+	mobile_move = value.limit_length(1.0)
+
 func _physics_process(delta: float) -> void:
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
-	var input := Vector2(
+	var keyboard := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
 	)
+	var input := (keyboard + mobile_move).limit_length(1.0)
 	var direction := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
-	is_sprinting = Input.is_key_pressed(KEY_SHIFT) and input.length() > 0.1
+	is_sprinting = Input.is_key_pressed(KEY_SHIFT) and keyboard.length() > 0.1
 	var speed := sprint_speed if is_sprinting else walk_speed
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
@@ -98,6 +108,15 @@ func _set_camera_mode() -> void:
 	else:
 		camera.position = Vector3.ZERO
 		camera.rotation = Vector3.ZERO
+	camera.fov = 52.0 if is_aiming else 75.0
+
+func toggle_camera() -> void:
+	third_person = !third_person
+	_set_camera_mode()
+
+func toggle_aim() -> void:
+	is_aiming = !is_aiming
+	camera.fov = 52.0 if is_aiming else 75.0
 
 func fire_weapon() -> void:
 	if reloading or fire_cooldown > 0.0:
@@ -122,6 +141,8 @@ func reload_weapon() -> void:
 		return
 	reloading = true
 	await get_tree().create_timer(1.65).timeout
+	if not is_inside_tree():
+		return
 	var needed := magazine_size - ammo
 	var loaded := mini(needed, reserve_ammo)
 	ammo += loaded
