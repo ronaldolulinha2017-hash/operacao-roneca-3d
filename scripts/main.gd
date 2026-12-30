@@ -7,9 +7,11 @@ var ammo_label: Label
 var health_label: Label
 var objective_label: Label
 var enemy_container: Node3D
+var move_flags := {"up": false, "down": false, "left": false, "right": false}
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not OS.has_feature(" 모바일"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_build_environment()
 	_build_player()
 	_build_enemies()
@@ -87,14 +89,14 @@ func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(22, 18)
-	panel.size = Vector2(360, 132)
+	panel.position = Vector2(18, 16)
+	panel.size = Vector2(340, 128)
 	layer.add_child(panel)
 	var vbox := VBoxContainer.new()
 	panel.add_child(vbox)
 	var title := Label.new()
 	title.text = "OPERAÇÃO RONECA 3D  //  2032"
-	title.add_theme_font_size_override("font_size", 19)
+	title.add_theme_font_size_override("font_size", 18)
 	vbox.add_child(title)
 	objective_label = Label.new()
 	objective_label.text = "OBJETIVO: neutralize os hostis"
@@ -106,9 +108,76 @@ func _build_hud() -> void:
 	ammo_label.text = "MUNIÇÃO: 30 / 120"
 	vbox.add_child(ammo_label)
 	status_label = Label.new()
-	status_label.text = "V: alternar câmera  |  Clique: disparar  |  R: recarregar"
-	status_label.position = Vector2(22, 665)
+	status_label.text = "Arraste o lado direito para olhar"
+	status_label.position = Vector2(20, 155)
 	layer.add_child(status_label)
+	_build_touch_controls(layer)
+
+func _make_touch_button(layer: CanvasLayer, text_value: String, anchor: Vector2, offset: Vector2, button_size: Vector2, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = text_value
+	button.anchor_left = anchor.x
+	button.anchor_top = anchor.y
+	button.anchor_right = anchor.x
+	button.anchor_bottom = anchor.y
+	button.offset_left = offset.x
+	button.offset_top = offset.y
+	button.offset_right = offset.x + button_size.x
+	button.offset_bottom = offset.y + button_size.y
+	button.add_theme_font_size_override("font_size", 19)
+	button.custom_minimum_size = button_size
+	button.focus_mode = Control.FOCUS_NONE
+	button.modulate = Color(1, 1, 1, 0.88)
+	layer.add_child(button)
+	button.pressed.connect(callback)
+	return button
+
+func _build_touch_controls(layer: CanvasLayer) -> void:
+	# Direcional virtual: cada botão mantém a direção enquanto pressionado.
+	_make_hold_button(layer, "▲", Vector2(0, 1), Vector2(112, -190), Vector2(66, 62), "up")
+	_make_hold_button(layer, "▼", Vector2(0, 1), Vector2(112, -72), Vector2(66, 62), "down")
+	_make_hold_button(layer, "◀", Vector2(0, 1), Vector2(42, -131), Vector2(66, 62), "left")
+	_make_hold_button(layer, "▶", Vector2(0, 1), Vector2(182, -131), Vector2(66, 62), "right")
+	_make_touch_button(layer, "ATIRAR", Vector2(1, 1), Vector2(-148, -115), Vector2(126, 76), _on_fire_pressed)
+	_make_touch_button(layer, "MIRAR", Vector2(1, 1), Vector2(-282, -104), Vector2(112, 58), _on_aim_pressed)
+	_make_touch_button(layer, "RECARREGAR", Vector2(1, 1), Vector2(-282, -38), Vector2(112, 54), _on_reload_pressed)
+	_make_touch_button(layer, "CÂMERA", Vector2(1, 1), Vector2(-148, -194), Vector2(126, 58), _on_camera_pressed)
+
+func _make_hold_button(layer: CanvasLayer, caption: String, anchor: Vector2, offset: Vector2, button_size: Vector2, direction: String) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.anchor_left = anchor.x
+	button.anchor_top = anchor.y
+	button.anchor_right = anchor.x
+	button.anchor_bottom = anchor.y
+	button.offset_left = offset.x
+	button.offset_top = offset.y
+	button.offset_right = offset.x + button_size.x
+	button.offset_bottom = offset.y + button_size.y
+	button.add_theme_font_size_override("font_size", 24)
+	button.focus_mode = Control.FOCUS_NONE
+	button.modulate = Color(1, 1, 1, 0.82)
+	layer.add_child(button)
+	button.button_down.connect(_set_move_flag.bind(direction, true))
+	button.button_up.connect(_set_move_flag.bind(direction, false))
+
+func _set_move_flag(direction: String, pressed: bool) -> void:
+	move_flags[direction] = pressed
+	var x := float(move_flags["right"]) - float(move_flags["left"])
+	var y := float(move_flags["down"]) - float(move_flags["up"])
+	player.set_mobile_move(Vector2(x, y))
+
+func _on_fire_pressed() -> void:
+	player.fire_weapon()
+
+func _on_aim_pressed() -> void:
+	player.toggle_aim()
+
+func _on_reload_pressed() -> void:
+	player.reload_weapon()
+
+func _on_camera_pressed() -> void:
+	player.toggle_camera()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_R and is_instance_valid(player):
