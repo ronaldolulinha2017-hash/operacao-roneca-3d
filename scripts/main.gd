@@ -51,6 +51,68 @@ func _build_environment() -> void:
 	_add_box(self, Vector3(10, 0.45, -19), Vector3(2.0, 0.9, 1.4), Color(0.25, 0.27, 0.23), true)
 	_add_box(self, Vector3(-14, 0.35, -20), Vector3(1.4, 0.7, 1.1), Color(0.29, 0.22, 0.15), true)
 	_add_box(self, Vector3(0, 0.12, -25), Vector3(8, 0.24, 0.35), Color(0.12, 0.13, 0.12), true)
+	_build_military_installation()
+	_build_transport_vehicle()
+	_build_sandbag_positions()
+
+
+func _build_military_installation() -> void:
+	# Torre de observação com estrutura, plataforma, guarda-corpo e escada.
+	var tower_color := Color(0.19, 0.22, 0.19)
+	var metal_color := Color(0.075, 0.09, 0.085)
+	for x in [-1.8, 1.8]:
+		for z in [-1.8, 1.8]:
+			_add_box(self, Vector3(-16.0 + x, 3.0, -15.0 + z), Vector3(0.22, 6.0, 0.22), tower_color, true)
+	_add_box(self, Vector3(-16, 5.4, -15), Vector3(4.4, 0.28, 4.4), metal_color, true)
+	_add_box(self, Vector3(-16, 7.4, -15), Vector3(4.6, 0.22, 4.6), tower_color, true)
+	for x in [-1.9, 1.9]:
+		_add_box(self, Vector3(-16.0 + x, 6.05, -15), Vector3(0.12, 1.0, 4.0), metal_color, true)
+	for z in [-1.9, 1.9]:
+		_add_box(self, Vector3(-16, 6.05, -15.0 + z), Vector3(4.0, 1.0, 0.12), metal_color, true)
+	for step in range(10):
+		_add_box(self, Vector3(-13.3, 0.35 + float(step) * 0.52, -16.7 + float(step) * 0.16), Vector3(1.1, 0.12, 0.28), Color(0.12, 0.14, 0.13), true)
+	_add_box(self, Vector3(-16, 8.0, -15), Vector3(0.18, 1.0, 0.18), Color(0.55, 0.12, 0.08), false)
+	# Posto de comando baixo, com entrada reforçada.
+	_add_box(self, Vector3(-15, 1.4, 8), Vector3(7.0, 2.8, 5.0), Color(0.20, 0.23, 0.21), true)
+	_add_box(self, Vector3(-15, 2.9, 8), Vector3(7.5, 0.25, 5.5), Color(0.12, 0.15, 0.13), true)
+	_add_box(self, Vector3(-15, 1.25, 5.45), Vector3(1.5, 2.3, 0.18), Color(0.07, 0.09, 0.08), true)
+	_add_box(self, Vector3(-15, 2.1, 5.32), Vector3(1.1, 0.12, 0.06), Color(0.55, 0.13, 0.08), false)
+
+func _build_transport_vehicle() -> void:
+	# Caminhão militar parado; rodas e carroceria são elementos visuais.
+	var body_color := Color(0.16, 0.21, 0.16)
+	var dark_color := Color(0.045, 0.055, 0.05)
+	_add_box(self, Vector3(13, 1.25, 13), Vector3(3.0, 0.55, 6.2), dark_color, true)
+	_add_box(self, Vector3(13, 2.0, 14.2), Vector3(2.8, 1.45, 3.0), body_color, true)
+	_add_box(self, Vector3(13, 2.0, 10.7), Vector3(2.8, 1.7, 2.0), body_color, true)
+	_add_box(self, Vector3(13, 2.15, 10.0), Vector3(2.5, 0.18, 0.12), Color(0.07, 0.09, 0.08), false)
+	for x in [11.35, 14.65]:
+		for z in [10.8, 13.0, 15.2]:
+			var wheel := MeshInstance3D.new()
+			var wheel_mesh := CylinderMesh.new()
+			wheel_mesh.top_radius = 0.58
+			wheel_mesh.bottom_radius = 0.58
+			wheel_mesh.height = 0.28
+			wheel_mesh.radial_segments = 12
+			wheel.mesh = wheel_mesh
+			wheel.position = Vector3(x, 0.78, z)
+			wheel.rotation_degrees.z = 90
+			var wheel_mat := StandardMaterial3D.new()
+			wheel_mat.albedo_color = dark_color
+			wheel_mat.roughness = 1.0
+			wheel.material_override = wheel_mat
+			add_child(wheel)
+	_add_box(self, Vector3(13, 2.95, 14.2), Vector3(2.65, 0.12, 2.8), Color(0.12, 0.16, 0.12), false)
+	_add_box(self, Vector3(13, 2.8, 9.65), Vector3(0.35, 0.22, 0.15), Color(0.7, 0.48, 0.12), false)
+
+func _build_sandbag_positions() -> void:
+	var sandbag := Color(0.38, 0.34, 0.23)
+	# Três posições defensivas em linhas quebradas para criar rotas de avanço.
+	for i in range(5):
+		_add_box(self, Vector3(-7.0 + float(i) * 1.25, 0.28, -2.8), Vector3(1.2, 0.55, 0.65), sandbag, true)
+		_add_box(self, Vector3(6.0 + float(i) * 1.25, 0.28, -12.5), Vector3(1.2, 0.55, 0.65), sandbag, true)
+	for i in range(3):
+		_add_box(self, Vector3(2.0, 0.28, 3.0 + float(i) * 1.15), Vector3(0.65, 0.55, 1.1), sandbag, true)
 
 func _add_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color, collision: bool) -> void:
 	var body := StaticBody3D.new() if collision else Node3D.new()
