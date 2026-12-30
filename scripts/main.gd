@@ -357,7 +357,15 @@ func _spawn_second_wave() -> void:
 		enemy_container.add_child(enemy)
 
 func _complete_campaign_mission() -> void:
+	if mission_phase == 3:
+		return
 	mission_phase = 3
+	# Ao concluir por tempo ou eliminação, encerra a atividade dos hostis restantes.
+	if is_instance_valid(enemy_container):
+		for hostile in enemy_container.get_children():
+			if is_instance_valid(hostile):
+				hostile.queue_free()
+	second_wave_remaining = 0
 	objective_label.text = "MISSÃO 01 CONCLUÍDA // CAMPANHA DESBLOQUEADA"
 	status_label.text = "ZONA SEGURA // ESQUADRÃO RONECA PRONTO PARA A PRÓXIMA OPERAÇÃO"
 
