@@ -11,6 +11,7 @@ var objective_label: Label
 var enemy_container: Node3D
 var ally_nodes: Array[Node3D] = []
 var ally_fire_timers: Array[float] = []
+var ally_walk_phases: Array[float] = []
 var ally_offsets: Array[Vector3] = [Vector3(-2.4, 0, 2.8), Vector3(2.4, 0, 3.5), Vector3(0, 0, 5.2)]
 var move_flags := {"up": false, "down": false, "left": false, "right": false}
 
@@ -161,6 +162,7 @@ func _build_allies() -> void:
 		_build_ally_model(ally, names[i], uniforms[i])
 		ally_nodes.append(ally)
 		ally_fire_timers.append(0.5 + float(i) * 0.45)
+		ally_walk_phases.append(0.0)
 
 func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> void:
 	var uniform := StandardMaterial3D.new()
@@ -174,6 +176,7 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 	_add_box(root, Vector3(0, 1.22, -0.02), Vector3(0.78, 0.52, 0.43), Color(0.075, 0.10, 0.085), false)
 	for side in [-1.0, 1.0]:
 		_add_box(root, Vector3(side * 0.21, 0.48, 0), Vector3(0.28, 0.72, 0.32), uniform_color, false)
+		root.get_child(root.get_child_count() - 1).name = "Leg_Left" if side < 0 else "Leg_Right"
 		_add_box(root, Vector3(side * 0.21, 0.12, -0.05), Vector3(0.32, 0.18, 0.42), Color(0.035, 0.045, 0.04), false)
 		var arm := MeshInstance3D.new()
 		var arm_mesh := CapsuleMesh.new()
@@ -219,7 +222,18 @@ func _process(delta: float) -> void:
 			continue
 		var destination := player.global_position + player.global_transform.basis * ally_offsets[i]
 		destination.y = 0.1
+		var previous_position := ally.global_position
 		ally.global_position = ally.global_position.move_toward(destination, delta * 3.4)
+		var travel := ally.global_position - previous_position
+		if Vector2(travel.x, travel.z).length() > 0.015:
+			ally_walk_phases[i] += delta * 9.0
+			for part in ally.get_children():
+				if part is MeshInstance3D and (part.name == "Leg_Left" or part.name == "Leg_Right"):
+					part.position.y = 0.48 + sin(ally_walk_phases[i] + (0.0 if part.name == "Leg_Left" else PI)) * 0.07
+		else:
+			for part in ally.get_children():
+				if part is MeshInstance3D and (part.name == "Leg_Left" or part.name == "Leg_Right"):
+					part.position.y = move_toward(part.position.y, 0.48, delta * 0.25)
 
 		# O aliado procura o hostil vivo mais próximo e oferece fogo de cobertura.
 		var nearest_enemy: RonecaEnemy
