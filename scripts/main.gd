@@ -9,6 +9,8 @@ var ammo_label: Label
 var health_label: Label
 var objective_label: Label
 var enemy_container: Node3D
+var ally_nodes: Array[Node3D] = []
+var ally_offsets: Array[Vector3] = [Vector3(-2.4, 0, 2.8), Vector3(2.4, 0, 3.5), Vector3(0, 0, 5.2)]
 var move_flags := {"up": false, "down": false, "left": false, "right": false}
 
 func _ready() -> void:
@@ -16,6 +18,7 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_build_environment()
 	_build_player()
+	_build_allies()
 	_build_enemies()
 	_build_extraction()
 	_build_hud()
@@ -144,6 +147,81 @@ func _build_player() -> void:
 	player.health_changed.connect(_on_health_changed)
 	player.ammo_changed.connect(_on_ammo_changed)
 	player.hit_confirmed.connect(_on_hit_confirmed)
+
+
+func _build_allies() -> void:
+	var names := ["HELENA", "MARCOS", "VICTOR"]
+	var uniforms := [Color(0.20, 0.27, 0.22), Color(0.25, 0.23, 0.17), Color(0.17, 0.24, 0.27)]
+	for i in range(names.size()):
+		var ally := Node3D.new()
+		ally.name = "Aliado_" + names[i].capitalize()
+		ally.position = player.position + ally_offsets[i]
+		add_child(ally)
+		_build_ally_model(ally, names[i], uniforms[i])
+		ally_nodes.append(ally)
+
+func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> void:
+	var uniform := StandardMaterial3D.new()
+	uniform.albedo_color = uniform_color
+	uniform.roughness = 0.82
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.035, 0.045, 0.04)
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.48, 0.32, 0.23)
+	_add_box(root, Vector3(0, 1.18, 0), Vector3(0.72, 0.76, 0.38), uniform_color, false)
+	_add_box(root, Vector3(0, 1.22, -0.02), Vector3(0.78, 0.52, 0.43), Color(0.075, 0.10, 0.085), false)
+	for side in [-1.0, 1.0]:
+		_add_box(root, Vector3(side * 0.21, 0.48, 0), Vector3(0.28, 0.72, 0.32), uniform_color, false)
+		_add_box(root, Vector3(side * 0.21, 0.12, -0.05), Vector3(0.32, 0.18, 0.42), Color(0.035, 0.045, 0.04), false)
+		var arm := MeshInstance3D.new()
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.12
+		arm_mesh.height = 0.62
+		arm.mesh = arm_mesh
+		arm.position = Vector3(side * 0.47, 1.15, -0.02)
+		arm.material_override = uniform
+		root.add_child(arm)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.19
+	head_mesh.height = 0.38
+	head.mesh = head_mesh
+	head.position = Vector3(0, 1.84, 0)
+	head.material_override = skin
+	root.add_child(head)
+	var helmet := MeshInstance3D.new()
+	var helmet_mesh := SphereMesh.new()
+	helmet_mesh.radius = 0.23
+	helmet_mesh.height = 0.25
+	helmet.mesh = helmet_mesh
+	helmet.position = Vector3(0, 2.0, 0.015)
+	helmet.material_override = dark
+	root.add_child(helmet)
+	_add_box(root, Vector3(0, 1.2, 0.27), Vector3(0.42, 0.56, 0.2), Color(0.04, 0.055, 0.045), false)
+	_add_box(root, Vector3(0.24, 1.02, -0.34), Vector3(0.10, 0.10, 0.68), Color(0.045, 0.05, 0.045), false)
+	var patch := Label3D.new()
+	patch.text = callsign
+	patch.position = Vector3(0, 2.25, 0)
+	patch.font_size = 28
+	patch.pixel_size = 0.006
+	patch.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	patch.modulate = Color(0.82, 0.9, 0.76)
+	root.add_child(patch)
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(player):
+		return
+	for i in range(ally_nodes.size()):
+		var ally := ally_nodes[i]
+		if not is_instance_valid(ally):
+			continue
+		var destination := player.global_position + player.global_transform.basis * ally_offsets[i]
+		destination.y = 0.1
+		ally.global_position = ally.global_position.move_toward(destination, delta * 3.4)
+		var to_player := player.global_position - ally.global_position
+		to_player.y = 0.0
+		if to_player.length() > 0.25:
+			ally.look_at(ally.global_position + to_player, Vector3.UP)
 
 func _build_enemies() -> void:
 	enemy_container = Node3D.new()
