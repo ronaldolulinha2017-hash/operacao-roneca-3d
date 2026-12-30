@@ -119,8 +119,8 @@ func _build_first_person_weapon() -> void:
 	barrel.top_radius = 0.025
 	barrel.bottom_radius = 0.025
 	barrel.height = 0.48
-	barrel.rotation_degrees.x = 90
 	_piece(first_person_weapon, barrel, Vector3(0, 0.01, -0.43), gun, "Rifle_Barrel")
+	first_person_weapon.get_node("Rifle_Barrel").rotation_degrees.x = 90.0
 	var stock := BoxMesh.new()
 	stock.size = Vector3(0.12, 0.13, 0.27)
 	_piece(first_person_weapon, stock, Vector3(0, -0.01, 0.31), grip, "Rifle_Stock")
