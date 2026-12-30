@@ -8,6 +8,9 @@ on:
 jobs:
   validate-and-export:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,13 +21,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK components
         run: |
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
-          yes | sdkmanager --licenses
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
       - name: Install Godot 4.4.1 and Android export templates
         run: |
@@ -65,8 +68,7 @@ jobs:
         run: timeout 30s godot --headless --path . --quit-after 5
 
       - name: Export Android APK
-        run: |
-          godot --headless --path . --export-debug "Android" build/OperacaoRoneca3D-debug.apk
+        run: godot --headless --path . --export-debug "Android" build/OperacaoRoneca3D-debug.apk
 
       - name: Verify APK
         run: |
