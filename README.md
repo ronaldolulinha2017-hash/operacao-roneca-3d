@@ -7,9 +7,15 @@ Projeto novo e independente, sem vínculo com o projeto anterior.
 - Cenário 3D procedural com terreno, barreiras, iluminação e coberturas.
 - Rafael com movimentação FPS, alternância para terceira pessoa, disparo por raycast, vida, munição e recarga.
 - Cinco hostis com perseguição e ataque básico.
-- HUD de objetivo, vida e munição.
+- HUD com objetivo, vida e munição.
 
-## Controles de teste no desktop
+## Controles
+### Android / touchscreen
+- Direcional virtual no canto inferior esquerdo.
+- Arrastar o lado direito da tela para olhar.
+- ATIRAR, MIRAR, RECARREGAR e CÂMERA no canto inferior direito.
+
+### Desktop
 - WASD: movimentar
 - Shift: correr
 - Mouse: olhar
@@ -22,11 +28,12 @@ Projeto novo e independente, sem vínculo com o projeto anterior.
 O repositório inclui um workflow GitHub Actions para importar, validar a inicialização e tentar exportar um APK Android. A exportação depende das export templates e do SDK configurados no runner. APK só será considerado pronto após build bem-sucedido e teste no aparelho.
 
 ## Próximas etapas
-1. Controles touchscreen reais.
-2. Melhorias na movimentação, combate e IA.
-3. Campanha, aliados, veículos e objetivos.
-4. Modelos 3D, rigging, animações, texturas PBR e áudio profissional.
-5. Otimização e testes em aparelhos Android.
+1. Validar scripts e build Godot no GitHub Actions.
+2. Ajustar interface para diferentes proporções de tela.
+3. Melhorar movimentação, combate e IA.
+4. Criar campanha, aliados, veículos e objetivos.
+5. Integrar modelos 3D, rigging, animações, texturas PBR e áudio profissional.
+6. Otimizar e testar em aparelhos Android.
 
 ## Estado visual
 A primeira fundação usa geometria procedural e materiais simples. Ainda não representa qualidade AAA. Assets 3D profissionais, animações, texturas PBR e áudio dedicado serão necessários para atingir esse padrão.
