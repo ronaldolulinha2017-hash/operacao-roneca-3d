@@ -10,7 +10,7 @@ var enemy_container: Node3D
 var move_flags := {"up": false, "down": false, "left": false, "right": false}
 
 func _ready() -> void:
-	if not OS.has_feature(" 모바일"):
+	if not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_build_environment()
 	_build_player()
@@ -44,6 +44,13 @@ func _build_environment() -> void:
 		_add_box(self, Vector3(x, 0.65, -8.0), Vector3(2.8, 1.3, 1.1), Color(0.28, 0.30, 0.27), true)
 	_add_box(self, Vector3(7, 1.2, 8), Vector3(5, 2.4, 2), Color(0.20, 0.24, 0.22), true)
 	_add_box(self, Vector3(-9, 0.8, 12), Vector3(3.5, 1.6, 1.5), Color(0.28, 0.22, 0.16), true)
+	# Cobertura, caixas de suprimentos e obstáculos espalhados pelo pátio.
+	_add_box(self, Vector3(-16, 0.55, -2), Vector3(2.2, 1.1, 1.8), Color(0.22, 0.25, 0.21), true)
+	_add_box(self, Vector3(15, 0.7, 3), Vector3(2.6, 1.4, 1.7), Color(0.25, 0.19, 0.13), true)
+	_add_box(self, Vector3(-4, 0.45, -1), Vector3(1.5, 0.9, 1.2), Color(0.31, 0.25, 0.16), true)
+	_add_box(self, Vector3(10, 0.45, -19), Vector3(2.0, 0.9, 1.4), Color(0.25, 0.27, 0.23), true)
+	_add_box(self, Vector3(-14, 0.35, -20), Vector3(1.4, 0.7, 1.1), Color(0.29, 0.22, 0.15), true)
+	_add_box(self, Vector3(0, 0.12, -25), Vector3(8, 0.24, 0.35), Color(0.12, 0.13, 0.12), true)
 
 func _add_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color, collision: bool) -> void:
 	var body := StaticBody3D.new() if collision else Node3D.new()
