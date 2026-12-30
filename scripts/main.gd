@@ -3,6 +3,8 @@ extends Node3D
 var player: RonecaPlayer
 var enemies_remaining := 5
 var mission_phase := 0
+var second_wave_remaining := 0
+var second_wave_timer := 45.0
 var extraction_area: Area3D
 var status_label: Label
 var ammo_label: Label
@@ -216,6 +218,12 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
+	if mission_phase == 2:
+		second_wave_timer = maxf(0.0, second_wave_timer - delta)
+		if second_wave_timer <= 0.0:
+			_complete_campaign_mission()
+		elif is_instance_valid(objective_label):
+			objective_label.text = "DEFENDA A EXTRAÇÃO: %d s // HOSTIS: %d" % [ceili(second_wave_timer), second_wave_remaining]
 	for i in range(ally_nodes.size()):
 		var ally := ally_nodes[i]
 		if not is_instance_valid(ally):
@@ -333,8 +341,25 @@ func _on_extraction_body_entered(body: Node3D) -> void:
 	if body != player or mission_phase != 1:
 		return
 	mission_phase = 2
-	objective_label.text = "MISSÃO CONCLUÍDA"
-	status_label.text = "EXTRAÇÃO CONFIRMADA // EQUIPE A SALVO"
+	second_wave_timer = 45.0
+	_spawn_second_wave()
+	objective_label.text = "NOVA ORDEM: DEFENDA A ZONA DE EXTRAÇÃO"
+	status_label.text = "REFORÇOS HOSTIS DETECTADOS // SEGURE A POSIÇÃO"
+
+func _spawn_second_wave() -> void:
+	var positions := [Vector3(-18, 0, -19), Vector3(-8, 0, -21), Vector3(8, 0, -21), Vector3(18, 0, -19)]
+	second_wave_remaining = positions.size()
+	for pos in positions:
+		var enemy := RonecaEnemy.new()
+		enemy.position = pos
+		enemy.target = player
+		enemy.defeated.connect(_on_enemy_defeated)
+		enemy_container.add_child(enemy)
+
+func _complete_campaign_mission() -> void:
+	mission_phase = 3
+	objective_label.text = "MISSÃO 01 CONCLUÍDA // CAMPANHA DESBLOQUEADA"
+	status_label.text = "ZONA SEGURA // ESQUADRÃO RONECA PRONTO PARA A PRÓXIMA OPERAÇÃO"
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -449,11 +474,14 @@ func _on_hit_confirmed() -> void:
 		status_label.text = "ALVO ATINGIDO"
 
 func _on_enemy_defeated() -> void:
-	if mission_phase != 0:
-		return
-	enemies_remaining = maxi(0, enemies_remaining - 1)
-	objective_label.text = "HOSTIS RESTANTES: %d" % enemies_remaining
-	if enemies_remaining <= 0:
-		mission_phase = 1
-		objective_label.text = "NOVO OBJETIVO: alcance a extração"
-		status_label.text = "BALIZA VERDE ATIVADA AO NORTE"
+	if mission_phase == 0:
+		enemies_remaining = maxi(0, enemies_remaining - 1)
+		objective_label.text = "HOSTIS RESTANTES: %d" % enemies_remaining
+		if enemies_remaining <= 0:
+			mission_phase = 1
+			objective_label.text = "NOVO OBJETIVO: alcance a extração"
+			status_label.text = "BALIZA VERDE ATIVADA AO NORTE"
+	elif mission_phase == 2:
+		second_wave_remaining = maxi(0, second_wave_remaining - 1)
+		if second_wave_remaining <= 0:
+			_complete_campaign_mission()
