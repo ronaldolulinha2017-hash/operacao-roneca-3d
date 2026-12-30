@@ -25,6 +25,9 @@ var pitch := 0.0
 var mobile_move := Vector2.ZERO
 var camera_pivot: Node3D
 var camera: Camera3D
+var soldier_visual: Node3D
+var first_person_weapon: Node3D
+var walk_phase := 0.0
 
 func _ready() -> void:
 	health = max_health
@@ -32,34 +35,104 @@ func _ready() -> void:
 	health_changed.emit(health)
 	ammo_changed.emit(ammo)
 
+func _mat(color: Color, metal := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.metallic = metal
+	m.roughness = 0.72
+	return m
+
+func _piece(parent: Node3D, mesh_resource: PrimitiveMesh, pos: Vector3, mat: Material, label: String) -> void:
+	var item := MeshInstance3D.new()
+	item.name = label
+	item.mesh = mesh_resource
+	item.position = pos
+	item.material_override = mat
+	parent.add_child(item)
+
 func _build_body() -> void:
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.38
-	capsule.height = 1.8
-	var body_mesh := MeshInstance3D.new()
-	body_mesh.mesh = capsule
-	body_mesh.position.y = 0.9
-	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = Color(0.12, 0.19, 0.16)
-	body_mat.metallic = 0.25
-	body_mesh.material_override = body_mat
-	add_child(body_mesh)
+	soldier_visual = Node3D.new()
+	soldier_visual.name = "Rafael_Roneca_3D"
+	add_child(soldier_visual)
+	var uniform := _mat(Color(0.16, 0.22, 0.17))
+	var armor := _mat(Color(0.085, 0.12, 0.105), 0.18)
+	var dark := _mat(Color(0.045, 0.06, 0.052), 0.35)
+	var skin := _mat(Color(0.48, 0.31, 0.21))
+	var torso := BoxMesh.new()
+	torso.size = Vector3(0.78, 0.76, 0.4)
+	_piece(soldier_visual, torso, Vector3(0, 1.18, 0), uniform, "Uniform_Torso")
+	var vest := BoxMesh.new()
+	vest.size = Vector3(0.84, 0.56, 0.46)
+	_piece(soldier_visual, vest, Vector3(0, 1.22, -0.015), armor, "Tactical_Vest")
+	for side in [-1.0, 1.0]:
+		var leg := BoxMesh.new()
+		leg.size = Vector3(0.3, 0.72, 0.34)
+		_piece(soldier_visual, leg, Vector3(side * 0.22, 0.48, 0), uniform, "Combat_Trousers")
+		var boot := BoxMesh.new()
+		boot.size = Vector3(0.34, 0.18, 0.46)
+		_piece(soldier_visual, boot, Vector3(side * 0.22, 0.12, -0.06), dark, "Combat_Boot")
+		var arm := CapsuleMesh.new()
+		arm.radius = 0.13
+		arm.height = 0.68
+		_piece(soldier_visual, arm, Vector3(side * 0.5, 1.17, 0), uniform, "Sleeve")
+	var head := SphereMesh.new()
+	head.radius = 0.21
+	head.height = 0.42
+	_piece(soldier_visual, head, Vector3(0, 1.88, 0), skin, "Head")
+	var helmet := SphereMesh.new()
+	helmet.radius = 0.25
+	helmet.height = 0.28
+	_piece(soldier_visual, helmet, Vector3(0, 2.03, 0.015), dark, "Combat_Helmet")
+	var pack := BoxMesh.new()
+	pack.size = Vector3(0.46, 0.62, 0.24)
+	_piece(soldier_visual, pack, Vector3(0, 1.24, 0.29), dark, "Field_Backpack")
+	var badge := BoxMesh.new()
+	badge.size = Vector3(0.2, 0.12, 0.025)
+	_piece(soldier_visual, badge, Vector3(0, 1.36, -0.25), _mat(Color(0.62, 0.68, 0.48), 0.2), "Roneca_Insignia")
 
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.38
-	shape.height = 1.8
+	shape.height = 1.9
 	collision.shape = shape
-	collision.position.y = 0.9
+	collision.position.y = 0.95
 	add_child(collision)
-
 	camera_pivot = Node3D.new()
-	camera_pivot.position.y = 1.55
+	camera_pivot.position.y = 1.58
 	add_child(camera_pivot)
 	camera = Camera3D.new()
 	camera.current = true
 	camera_pivot.add_child(camera)
+	_build_first_person_weapon()
 	_set_camera_mode()
+
+func _build_first_person_weapon() -> void:
+	first_person_weapon = Node3D.new()
+	first_person_weapon.position = Vector3(0.28, -0.25, -0.52)
+	camera.add_child(first_person_weapon)
+	var gun := _mat(Color(0.07, 0.08, 0.075), 0.65)
+	var grip := _mat(Color(0.12, 0.13, 0.11))
+	var receiver := BoxMesh.new()
+	receiver.size = Vector3(0.14, 0.15, 0.48)
+	_piece(first_person_weapon, receiver, Vector3.ZERO, gun, "Rifle_Receiver")
+	var barrel := CylinderMesh.new()
+	barrel.top_radius = 0.025
+	barrel.bottom_radius = 0.025
+	barrel.height = 0.48
+	barrel.rotation_degrees.x = 90
+	_piece(first_person_weapon, barrel, Vector3(0, 0.01, -0.43), gun, "Rifle_Barrel")
+	var stock := BoxMesh.new()
+	stock.size = Vector3(0.12, 0.13, 0.27)
+	_piece(first_person_weapon, stock, Vector3(0, -0.01, 0.31), grip, "Rifle_Stock")
+	var magazine := BoxMesh.new()
+	magazine.size = Vector3(0.09, 0.24, 0.12)
+	_piece(first_person_weapon, magazine, Vector3(0, -0.17, 0.07), grip, "Rifle_Magazine")
+	var optic := BoxMesh.new()
+	optic.size = Vector3(0.07, 0.08, 0.1)
+	_piece(first_person_weapon, optic, Vector3(0, 0.11, -0.04), gun, "Optic")
+	var foregrip := BoxMesh.new()
+	foregrip.size = Vector3(0.1, 0.14, 0.16)
+	_piece(first_person_weapon, foregrip, Vector3(0, -0.12, -0.2), grip, "Foregrip")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -98,10 +171,17 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.2
 	move_and_slide()
+	if input.length() > 0.1:
+		walk_phase += delta * (12.0 if is_sprinting else 8.0)
+		soldier_visual.position.y = absf(sin(walk_phase)) * 0.035
+	else:
+		soldier_visual.position.y = move_toward(soldier_visual.position.y, 0.0, delta * 0.1)
 
 func _set_camera_mode() -> void:
 	if camera == null:
 		return
+	soldier_visual.visible = third_person
+	first_person_weapon.visible = not third_person
 	if third_person:
 		camera.position = Vector3(0.0, 1.0, 4.2)
 		camera.rotation = Vector3(-0.12, 0.0, 0.0)
