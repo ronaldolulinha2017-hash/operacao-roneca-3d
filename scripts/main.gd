@@ -10,6 +10,7 @@ var health_label: Label
 var objective_label: Label
 var enemy_container: Node3D
 var ally_nodes: Array[Node3D] = []
+var ally_fire_timers: Array[float] = []
 var ally_offsets: Array[Vector3] = [Vector3(-2.4, 0, 2.8), Vector3(2.4, 0, 3.5), Vector3(0, 0, 5.2)]
 var move_flags := {"up": false, "down": false, "left": false, "right": false}
 
@@ -159,6 +160,7 @@ func _build_allies() -> void:
 		add_child(ally)
 		_build_ally_model(ally, names[i], uniforms[i])
 		ally_nodes.append(ally)
+		ally_fire_timers.append(0.5 + float(i) * 0.45)
 
 func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> void:
 	var uniform := StandardMaterial3D.new()
@@ -218,10 +220,40 @@ func _process(delta: float) -> void:
 		var destination := player.global_position + player.global_transform.basis * ally_offsets[i]
 		destination.y = 0.1
 		ally.global_position = ally.global_position.move_toward(destination, delta * 3.4)
-		var to_player := player.global_position - ally.global_position
-		to_player.y = 0.0
-		if to_player.length() > 0.25:
-			ally.look_at(ally.global_position + to_player, Vector3.UP)
+
+		# O aliado procura o hostil vivo mais próximo e oferece fogo de cobertura.
+		var nearest_enemy: RonecaEnemy
+		var nearest_distance := 24.0
+		if is_instance_valid(enemy_container):
+			for candidate in enemy_container.get_children():
+				if not candidate is RonecaEnemy or candidate.is_defeated:
+					continue
+				var distance := ally.global_position.distance_to(candidate.global_position)
+				if distance < nearest_distance:
+					nearest_distance = distance
+					nearest_enemy = candidate
+
+		if is_instance_valid(nearest_enemy):
+			var aim_point := nearest_enemy.global_position + Vector3(0, 1.15, 0)
+			var aim_direction := aim_point - (ally.global_position + Vector3(0, 1.25, 0))
+			if aim_direction.length() > 0.1:
+				ally.look_at(ally.global_position + Vector3(aim_direction.x, 0.0, aim_direction.z), Vector3.UP)
+			ally_fire_timers[i] = maxf(0.0, ally_fire_timers[i] - delta)
+			if ally_fire_timers[i] <= 0.0:
+				ally_fire_timers[i] = 1.35 + float(i) * 0.12
+				var query := PhysicsRayQueryParameters3D.create(ally.global_position + Vector3(0, 1.25, 0), aim_point)
+				query.exclude = [ally]
+				var hit := get_world_3d().direct_space_state.intersect_ray(query)
+				if hit and hit.collider == nearest_enemy:
+					nearest_enemy.take_damage(8)
+					if is_instance_valid(status_label):
+						status_label.text = "ESQUADRÃO: fogo de cobertura"
+		else:
+			ally_fire_timers[i] = minf(ally_fire_timers[i], 0.35)
+			var to_player := player.global_position - ally.global_position
+			to_player.y = 0.0
+			if to_player.length() > 0.25:
+				ally.look_at(ally.global_position + to_player, Vector3.UP)
 
 func _build_enemies() -> void:
 	enemy_container = Node3D.new()
