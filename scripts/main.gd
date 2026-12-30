@@ -2,6 +2,8 @@ extends Node3D
 
 var player: RonecaPlayer
 var enemies_remaining := 5
+var mission_phase := 0
+var extraction_area: Area3D
 var status_label: Label
 var ammo_label: Label
 var health_label: Label
@@ -15,6 +17,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_player()
 	_build_enemies()
+	_build_extraction()
 	_build_hud()
 
 func _build_environment() -> void:
@@ -154,6 +157,61 @@ func _build_enemies() -> void:
 		enemy.defeated.connect(_on_enemy_defeated)
 		enemy_container.add_child(enemy)
 
+
+func _build_extraction() -> void:
+	# Baliza luminosa e zona de extração ativada somente após limpar o pátio.
+	var beacon := MeshInstance3D.new()
+	var beacon_mesh := CylinderMesh.new()
+	beacon_mesh.top_radius = 0.22
+	beacon_mesh.bottom_radius = 0.32
+	beacon_mesh.height = 2.8
+	beacon.mesh = beacon_mesh
+	beacon.position = Vector3(0, 1.4, -18.5)
+	var beacon_mat := StandardMaterial3D.new()
+	beacon_mat.albedo_color = Color(0.12, 0.65, 0.42)
+	beacon_mat.emission_enabled = true
+	beacon_mat.emission = Color(0.05, 0.8, 0.35)
+	beacon_mat.emission_energy_multiplier = 1.8
+	beacon.material_override = beacon_mat
+	add_child(beacon)
+	var light := OmniLight3D.new()
+	light.position = Vector3(0, 3.0, -18.5)
+	light.light_color = Color(0.12, 1.0, 0.48)
+	light.light_energy = 1.2
+	light.omni_range = 9.0
+	add_child(light)
+	var ring := MeshInstance3D.new()
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 2.5
+	ring_mesh.outer_radius = 2.8
+	ring.mesh = ring_mesh
+	ring.position = Vector3(0, 0.08, -18.5)
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.albedo_color = Color(0.1, 0.8, 0.4)
+	ring_mat.emission_enabled = true
+	ring_mat.emission = Color(0.05, 0.5, 0.2)
+	ring.material_override = ring_mat
+	add_child(ring)
+	extraction_area = Area3D.new()
+	extraction_area.name = "ExtractionZone"
+	extraction_area.position = Vector3(0, 1.0, -18.5)
+	extraction_area.collision_layer = 0
+	extraction_area.collision_mask = 1
+	var shape_node := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 3.2
+	shape_node.shape = sphere
+	extraction_area.add_child(shape_node)
+	add_child(extraction_area)
+	extraction_area.body_entered.connect(_on_extraction_body_entered)
+
+func _on_extraction_body_entered(body: Node3D) -> void:
+	if body != player or mission_phase != 1:
+		return
+	mission_phase = 2
+	objective_label.text = "MISSÃO CONCLUÍDA"
+	status_label.text = "EXTRAÇÃO CONFIRMADA // EQUIPE A SALVO"
+
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -267,8 +325,11 @@ func _on_hit_confirmed() -> void:
 		status_label.text = "ALVO ATINGIDO"
 
 func _on_enemy_defeated() -> void:
-	enemies_remaining -= 1
+	if mission_phase != 0:
+		return
+	enemies_remaining = maxi(0, enemies_remaining - 1)
 	objective_label.text = "HOSTIS RESTANTES: %d" % enemies_remaining
 	if enemies_remaining <= 0:
-		objective_label.text = "OBJETIVO CONCLUÍDO: área segura"
-		status_label.text = "PRIMEIRA OPERAÇÃO CONCLUÍDA"
+		mission_phase = 1
+		objective_label.text = "NOVO OBJETIVO: alcance a extração"
+		status_label.text = "BALIZA VERDE ATIVADA AO NORTE"
