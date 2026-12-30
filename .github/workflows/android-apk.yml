@@ -1,0 +1,37 @@
+name: Godot Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  validate-and-export:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare output
+        run: mkdir -p build
+
+      - name: Import project and parse resources
+        run: godot --headless --editor --path . --quit
+
+      - name: Validate project startup
+        run: timeout 30s godot --headless --path . --quit-after 5
+
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/OperacaoRoneca3D-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Operacao-Roneca-3D-Android
+          path: build/OperacaoRoneca3D-debug.apk
+          if-no-files-found: error
+          retention-days: 14
