@@ -5,7 +5,7 @@ signal defeated
 
 @export var max_health := 100
 @export var move_speed := 2.3
-@export var attack_range := 15.0
+@export var attack_range := 12.0
 var health := 100
 var target: Node3D
 var attack_timer := 0.8
@@ -84,6 +84,16 @@ func _build_soldier() -> void:
 	rifle.size = Vector3(0.11, 0.11, 0.7)
 	_part(visual, rifle, Vector3(0.27, 1.05, -0.34), dark, "Rifle")
 
+func _has_line_of_sight() -> bool:
+	if not is_instance_valid(target):
+		return false
+	var origin := global_position + Vector3(0, 1.35, 0)
+	var destination := target.global_position + Vector3(0, 1.15, 0)
+	var query := PhysicsRayQueryParameters3D.create(origin, destination)
+	query.exclude = [self]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or hit.collider == target
+
 func _physics_process(delta: float) -> void:
 	if is_defeated or not is_instance_valid(target):
 		return
@@ -92,21 +102,46 @@ func _physics_process(delta: float) -> void:
 	var offset := target.global_position - global_position
 	var distance := offset.length()
 	var flat_direction := Vector3(offset.x, 0.0, offset.z).normalized()
-	if distance > attack_range:
-		velocity.x = flat_direction.x * move_speed
-		velocity.z = flat_direction.z * move_speed
-		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
-	elif distance > 8.0:
-		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 3.0)
-		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 3.0)
+	var can_see_target := distance <= attack_range and _has_line_of_sight()
+
+	# Hostis avançam quando perdem contato visual e só atacam com visão desobstruída.
+	if not can_see_target:
+		var desired := flat_direction
+		var space := get_world_3d().direct_space_state
+		var probe_from := global_position + Vector3(0, 1.0, 0)
+		var probe_to := probe_from + desired * 1.8
+		var probe := PhysicsRayQueryParameters3D.create(probe_from, probe_to)
+		probe.exclude = [self]
+		var obstacle := space.intersect_ray(probe)
+		if not obstacle.is_empty():
+			var side := Vector3(-desired.z, 0, desired.x)
+			var left_probe := PhysicsRayQueryParameters3D.create(probe_from, probe_from + side * 1.8)
+			left_probe.exclude = [self]
+			var right_probe := PhysicsRayQueryParameters3D.create(probe_from, probe_from - side * 1.8)
+			right_probe.exclude = [self]
+			var left_blocked := not space.intersect_ray(left_probe).is_empty()
+			var right_blocked := not space.intersect_ray(right_probe).is_empty()
+			if left_blocked and not right_blocked:
+				desired = -side
+			elif right_blocked and not left_blocked:
+				desired = side
+			else:
+				desired = side if int(get_instance_id()) % 2 == 0 else -side
+		velocity.x = desired.x * move_speed
+		velocity.z = desired.z * move_speed
+		if desired.length() > 0.1:
+			look_at(global_position + Vector3(desired.x, 0, desired.z), Vector3.UP)
+	elif distance > 2.2:
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 4.0)
 		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
 		if attack_timer <= 0.0:
 			attack_timer = 1.65
 			if target.has_method("take_damage"):
 				target.take_damage(6)
 	else:
-		velocity.x = flat_direction.x * move_speed * 0.35
-		velocity.z = flat_direction.z * move_speed * 0.35
+		velocity.x = flat_direction.x * move_speed * 0.25
+		velocity.z = flat_direction.z * move_speed * 0.25
 		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
 		if attack_timer <= 0.0:
 			attack_timer = 1.2
