@@ -514,6 +514,13 @@ func _show_ally_tracer(start: Vector3, finish: Vector3) -> void:
 	flash_material.emission = Color(1.0, 0.42, 0.08)
 	flash_material.emission_energy_multiplier = 4.0
 	muzzle_flash.material_override = flash_material
+	# Luz pontual breve ilumina o entorno imediato do disparo do aliado.
+	var flash_light := OmniLight3D.new()
+	flash_light.light_color = Color(1.0, 0.58, 0.22)
+	flash_light.light_energy = 1.6
+	flash_light.omni_range = 3.2
+	flash_light.shadow_enabled = false
+	muzzle_flash.add_child(flash_light)
 	muzzle_flash.global_position = start
 	add_child(muzzle_flash)
 	get_tree().create_timer(0.055).timeout.connect(muzzle_flash.queue_free)
