@@ -278,8 +278,13 @@ func reload_weapon() -> void:
 	ammo_changed.emit(ammo)
 
 func take_damage(amount: int) -> void:
-	health = maxi(0, health - amount)
+	if health <= 0:
+		return
+	var actual_damage := mini(maxi(0, amount), health)
+	if actual_damage <= 0:
+		return
+	health -= actual_damage
 	health_changed.emit(health)
-	damage_taken.emit(amount)
+	damage_taken.emit(actual_damage)
 	if health <= 0:
 		player_defeated.emit()
