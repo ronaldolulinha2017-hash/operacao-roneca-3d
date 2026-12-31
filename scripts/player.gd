@@ -38,7 +38,11 @@ var weapon_rest_position := Vector3.ZERO
 var weapon_recoil_tween: Tween
 
 func _ready() -> void:
+	max_health = maxi(1, max_health)
+	magazine_size = maxi(1, magazine_size)
 	health = max_health
+	ammo = magazine_size
+	reserve_ammo = clampi(reserve_ammo, 0, 240)
 	_build_body()
 	health_changed.emit(health)
 	ammo_changed.emit(ammo)
