@@ -240,11 +240,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.2
 	move_and_slide()
-	# A cabeça acompanha a altura do alvo sem movimentos bruscos.
+	# A cabeça acompanha altura e direção lateral do alvo sem girar bruscamente.
 	if is_instance_valid(enemy_head):
 		var target_height := target.global_position.y + 1.15 - (global_position.y + 1.85)
 		var head_pitch := clampf(atan2(target_height, maxf(distance, 0.5)), -0.28, 0.28) if can_see_target else 0.0
+		var local_target := visual.to_local(target.global_position) if can_see_target else Vector3(0, 0, -1)
+		var head_yaw := clampf(atan2(local_target.x, -local_target.z), -0.55, 0.55) if can_see_target else 0.0
 		enemy_head.rotation.x = lerpf(enemy_head.rotation.x, head_pitch, minf(1.0, delta * 4.5))
+		enemy_head.rotation.y = lerpf(enemy_head.rotation.y, head_yaw, minf(1.0, delta * 5.5))
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 	var stride := clampf(horizontal_speed / maxf(move_speed, 0.1), 0.0, 1.0)
 	if horizontal_speed > 0.2:
