@@ -15,6 +15,7 @@ var accuracy_label: Label
 var total_eliminations := 0
 var shots_fired := 0
 var shots_hit := 0
+var mission_elapsed := 0.0
 var health_label: Label
 var objective_label: Label
 var crosshair_label: Label
@@ -267,6 +268,8 @@ func _move_ally_with_obstacle_avoidance(ally: Node3D, destination: Vector3, delt
 	return current + step
 
 func _process(delta: float) -> void:
+	if mission_phase < 3 and is_instance_valid(player):
+		mission_elapsed += delta
 	if damage_flash_timer > 0.0:
 		damage_flash_timer = maxf(0.0, damage_flash_timer - delta)
 		if is_instance_valid(damage_overlay):
@@ -567,6 +570,10 @@ func _complete_campaign_mission() -> void:
 	status_label.text = "ZONA SEGURA // ESQUADRÃO RONECA PRONTO PARA A PRÓXIMA OPERAÇÃO"
 	_show_mission_complete_screen()
 
+func _format_mission_time() -> String:
+	var total_seconds := int(floor(mission_elapsed))
+	return "%02d:%02d" % [total_seconds / 60, total_seconds % 60]
+
 func _get_accuracy_percent() -> int:
 	return roundi(float(shots_hit) / float(maxi(1, shots_fired)) * 100.0)
 
@@ -612,7 +619,7 @@ func _show_game_over_screen() -> void:
 	heading.add_theme_color_override("font_color", Color(1.0, 0.22, 0.16))
 	content.add_child(heading)
 	var details := Label.new()
-	details.text = "CAPITÃO RAFAEL FORA DE COMBATE\nELIMINAÇÕES: %d // PRECISÃO: %d%%" % [total_eliminations, _get_accuracy_percent()]
+	details.text = "CAPITÃO RAFAEL FORA DE COMBATE\nTEMPO: %s // ELIMINAÇÕES: %d\nPRECISÃO: %d%%" % [_format_mission_time(), total_eliminations, _get_accuracy_percent()]
 	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(details)
 	var retry := Button.new()
@@ -658,7 +665,7 @@ func _show_mission_complete_screen() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(subtitle)
 	var result := Label.new()
-	result.text = "ELIMINAÇÕES: %d // VIDA: %d\nPRECISÃO: %d%% (%d/%d)\nCLASSIFICAÇÃO: %s" % [total_eliminations, player.health, _get_accuracy_percent(), shots_hit, shots_fired, _get_mission_rank()]
+	result.text = "TEMPO: %s\nELIMINAÇÕES: %d // VIDA: %d\nPRECISÃO: %d%% (%d/%d)\nCLASSIFICAÇÃO: %s" % [_format_mission_time(), total_eliminations, player.health, _get_accuracy_percent(), shots_hit, shots_fired, _get_mission_rank()]
 	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(result)
 	var unlock := Label.new()
