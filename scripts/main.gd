@@ -589,8 +589,11 @@ func _show_game_over_screen() -> void:
 func _show_mission_complete_screen() -> void:
 	if is_instance_valid(victory_overlay):
 		return
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	victory_overlay = ColorRect.new()
 	victory_overlay.name = "Mission_Complete_Overlay"
+	victory_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 	victory_overlay.color = Color(0.015, 0.035, 0.025, 0.82)
 	victory_overlay.anchor_right = 1.0
 	victory_overlay.anchor_bottom = 1.0
@@ -802,7 +805,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_pause_menu()
 
 func _toggle_pause_menu() -> void:
-	if mission_phase == 3:
+	if mission_phase == 3 or is_instance_valid(defeat_overlay) or is_instance_valid(victory_overlay):
 		return
 	if get_tree().paused:
 		_resume_game()
