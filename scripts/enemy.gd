@@ -100,7 +100,10 @@ func _physics_process(delta: float) -> void:
 		return
 	attack_timer = maxf(0.0, attack_timer - delta)
 	stagger_time = maxf(0.0, stagger_time - delta)
-	hit_flash_time = maxf(0.0, hit_flash_time - delta)
+	if hit_flash_time > 0.0:
+		hit_flash_time = maxf(0.0, hit_flash_time - delta)
+		if hit_flash_time == 0.0 and is_instance_valid(armor_material):
+			armor_material.albedo_color = Color(0.12, 0.075, 0.06)
 	var offset := target.global_position - global_position
 	var distance := offset.length()
 	var flat_direction := Vector3(offset.x, 0.0, offset.z).normalized()
@@ -176,8 +179,6 @@ func take_damage(amount: int) -> void:
 		tween.parallel().tween_property(visual, "position:y", -0.65, 0.35)
 		tween.tween_callback(queue_free)
 	else:
-		stagger_time = 0.18
-		velocity += -global_transform.basis.z * 1.5
-		await get_tree().create_timer(0.18).timeout
-		if is_instance_valid(armor_material):
-			armor_material.albedo_color = Color(0.12, 0.075, 0.06)
+		stagger_time = 0.22
+		hit_flash_time = 0.14
+		velocity += -global_transform.basis.z * 1.8
