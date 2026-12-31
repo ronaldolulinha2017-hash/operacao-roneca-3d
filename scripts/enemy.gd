@@ -175,7 +175,7 @@ func _physics_process(delta: float) -> void:
 		if attack_timer <= 0.0:
 			attack_timer = 1.65
 			_show_shot_tracer()
-			if target.has_method("take_damage"):
+			if target.has_method("take_damage") and _enemy_shot_hits_target(distance):
 				target.take_damage(6)
 	else:
 		velocity.x = flat_direction.x * move_speed * 0.25
@@ -195,6 +195,18 @@ func _physics_process(delta: float) -> void:
 		visual.position.y = absf(sin(walk_phase)) * 0.035
 	else:
 		visual.position.y = move_toward(visual.position.y, 0.0, delta * 0.1)
+
+func _enemy_shot_hits_target(distance: float) -> bool:
+	# Tiros inimigos ficam menos precisos a longa distância e contra um jogador em movimento.
+	var hit_chance := 0.78 if distance <= 5.0 else (0.62 if distance <= 8.0 else 0.48)
+	if target is CharacterBody3D:
+		var target_body := target as CharacterBody3D
+		var horizontal_speed := Vector2(target_body.velocity.x, target_body.velocity.z).length()
+		if horizontal_speed > 4.0:
+			hit_chance -= 0.22
+		elif horizontal_speed > 1.0:
+			hit_chance -= 0.10
+	return randf() < clampf(hit_chance, 0.15, 0.85)
 
 func _build_shot_tracer() -> void:
 	tracer_instance = MeshInstance3D.new()
