@@ -7,6 +7,7 @@ signal reload_state_changed(is_reloading: bool)
 signal hit_confirmed
 signal headshot_confirmed
 signal shot_fired
+signal empty_triggered
 signal damage_taken(amount: int)
 signal player_defeated
 
@@ -27,6 +28,7 @@ var is_aiming := false
 var third_person := false
 var reloading := false
 var fire_cooldown := 0.0
+var empty_trigger_cooldown := 0.0
 var muzzle_flash_time := 0.0
 var muzzle_flash: MeshInstance3D
 var pitch := 0.0
@@ -193,6 +195,7 @@ func set_mobile_move(value: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
+	empty_trigger_cooldown = maxf(0.0, empty_trigger_cooldown - delta)
 	muzzle_flash_time = maxf(0.0, muzzle_flash_time - delta)
 	if is_instance_valid(muzzle_flash):
 		muzzle_flash.visible = muzzle_flash_time > 0.0 and not third_person
@@ -269,7 +272,11 @@ func fire_weapon() -> void:
 	if reloading or fire_cooldown > 0.0:
 		return
 	if ammo <= 0:
-		reload_weapon()
+		if reserve_ammo > 0:
+			reload_weapon()
+		elif empty_trigger_cooldown <= 0.0:
+			empty_trigger_cooldown = 0.55
+			empty_triggered.emit()
 		return
 	ammo -= 1
 	fire_cooldown = 0.105
