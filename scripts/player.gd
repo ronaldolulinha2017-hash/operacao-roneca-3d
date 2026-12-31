@@ -18,6 +18,7 @@ var ammo := 30
 var reserve_ammo := 120
 var gravity := 18.0
 var is_sprinting := false
+var mobile_sprint := false
 var is_aiming := false
 var third_person := false
 var reloading := false
@@ -167,6 +168,9 @@ func _apply_look(delta: Vector2) -> void:
 	pitch = clampf(pitch - delta.y, -1.35, 1.35)
 	camera_pivot.rotation.x = pitch
 
+func set_mobile_sprint(enabled: bool) -> void:
+	mobile_sprint = enabled
+
 func set_mobile_move(value: Vector2) -> void:
 	mobile_move = value.limit_length(1.0)
 
@@ -181,7 +185,7 @@ func _physics_process(delta: float) -> void:
 	)
 	var input := (keyboard + mobile_move).limit_length(1.0)
 	var direction := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
-	is_sprinting = Input.is_key_pressed(KEY_SHIFT) and keyboard.length() > 0.1
+	is_sprinting = (Input.is_key_pressed(KEY_SHIFT) or mobile_sprint) and input.length() > 0.1
 	var speed := sprint_speed if is_sprinting else walk_speed
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
