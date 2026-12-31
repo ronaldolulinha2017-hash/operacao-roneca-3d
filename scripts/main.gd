@@ -454,10 +454,14 @@ func _build_ammo_pickups() -> void:
 func _on_ammo_pickup_body_entered(body: Node3D, pickup: Area3D, amount: int) -> void:
 	if body != player or not is_instance_valid(pickup):
 		return
-	player.add_reserve_ammo(amount)
+	var added := player.add_reserve_ammo(amount)
+	if added <= 0:
+		if is_instance_valid(status_label):
+			status_label.text = "RESERVA CHEIA // NÃO FOI POSSÍVEL COLETAR"
+		return
 	pickup.queue_free()
 	if is_instance_valid(status_label):
-		status_label.text = "SUPRIMENTO COLETADO: +%d MUNIÇÕES" % amount
+		status_label.text = "SUPRIMENTO COLETADO: +%d MUNIÇÕES" % added
 
 func _build_medkits() -> void:
 	# Kits médicos permitem recuperar vida durante o combate.
