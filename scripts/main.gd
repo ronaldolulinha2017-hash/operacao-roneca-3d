@@ -920,16 +920,16 @@ func _on_shot_fired() -> void:
 func _on_hit_confirmed() -> void:
 	shots_hit += 1
 	_update_accuracy_hud()
-
-func _update_accuracy_hud() -> void:
-	if is_instance_valid(accuracy_label):
-		var accuracy := roundi(float(shots_hit) / float(maxi(1, shots_fired)) * 100.0)
-		accuracy_label.text = "PRECISÃO: %d%%" % accuracy
 	hit_marker_timer = 0.16
 	if is_instance_valid(crosshair_label):
 		crosshair_label.text = "×"
 	if is_instance_valid(status_label):
 		status_label.text = "ALVO ATINGIDO"
+
+func _update_accuracy_hud() -> void:
+	if is_instance_valid(accuracy_label):
+		var accuracy := roundi(float(shots_hit) / float(maxi(1, shots_fired)) * 100.0)
+		accuracy_label.text = "PRECISÃO: %d%%" % accuracy
 
 func _on_enemy_defeated() -> void:
 	total_eliminations += 1
