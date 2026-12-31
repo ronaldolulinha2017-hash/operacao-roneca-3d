@@ -18,6 +18,7 @@ var crosshair_label: Label
 var hit_marker_timer := 0.0
 var damage_flash_timer := 0.0
 var damage_overlay: ColorRect
+var victory_overlay: ColorRect
 var enemy_container: Node3D
 var ally_nodes: Array[Node3D] = []
 var ally_fire_timers: Array[float] = []
@@ -538,6 +539,54 @@ func _complete_campaign_mission() -> void:
 	second_wave_remaining = 0
 	objective_label.text = "MISSÃO 01 CONCLUÍDA // CAMPANHA DESBLOQUEADA"
 	status_label.text = "ZONA SEGURA // ESQUADRÃO RONECA PRONTO PARA A PRÓXIMA OPERAÇÃO"
+	_show_mission_complete_screen()
+
+func _show_mission_complete_screen() -> void:
+	if is_instance_valid(victory_overlay):
+		return
+	victory_overlay = ColorRect.new()
+	victory_overlay.name = "Mission_Complete_Overlay"
+	victory_overlay.color = Color(0.015, 0.035, 0.025, 0.82)
+	victory_overlay.anchor_right = 1.0
+	victory_overlay.anchor_bottom = 1.0
+	victory_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(victory_overlay)
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -190
+	panel.offset_top = -112
+	panel.offset_right = 190
+	panel.offset_bottom = 112
+	victory_overlay.add_child(panel)
+	var content := VBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(content)
+	var heading := Label.new()
+	heading.text = "MISSÃO 01 CONCLUÍDA"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 24)
+	heading.add_theme_color_override("font_color", Color(0.45, 1.0, 0.62))
+	content.add_child(heading)
+	var subtitle := Label.new()
+	subtitle.text = "A ÚLTIMA LINHA DE DEFESA"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(subtitle)
+	var result := Label.new()
+	result.text = "ELIMINAÇÕES: %d   //   VIDA: %d" % [total_eliminations, player.health]
+	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(result)
+	var unlock := Label.new()
+	unlock.text = "CAMPANHA DESBLOQUEADA"
+	unlock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	unlock.add_theme_color_override("font_color", Color(0.95, 0.78, 0.32))
+	content.add_child(unlock)
+	var footer := Label.new()
+	footer.text = "ESQUADRÃO RONECA // OPERAÇÃO CONCLUÍDA"
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(footer)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
