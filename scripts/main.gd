@@ -12,6 +12,8 @@ var health_label: Label
 var objective_label: Label
 var crosshair_label: Label
 var hit_marker_timer := 0.0
+var damage_flash_timer := 0.0
+var damage_overlay: ColorRect
 var enemy_container: Node3D
 var ally_nodes: Array[Node3D] = []
 var ally_fire_timers: Array[float] = []
@@ -153,6 +155,7 @@ func _build_player() -> void:
 	player.health_changed.connect(_on_health_changed)
 	player.ammo_changed.connect(_on_ammo_changed)
 	player.hit_confirmed.connect(_on_hit_confirmed)
+	player.damage_taken.connect(_on_player_damaged)
 
 
 func _build_allies() -> void:
@@ -249,6 +252,12 @@ func _move_ally_with_obstacle_avoidance(ally: Node3D, destination: Vector3, delt
 	return current + step
 
 func _process(delta: float) -> void:
+	if damage_flash_timer > 0.0:
+		damage_flash_timer = maxf(0.0, damage_flash_timer - delta)
+		if is_instance_valid(damage_overlay):
+			var flash_color := damage_overlay.color
+			flash_color.a = 0.34 * (damage_flash_timer / 0.32)
+			damage_overlay.color = flash_color
 	if hit_marker_timer > 0.0:
 		hit_marker_timer = maxf(0.0, hit_marker_timer - delta)
 		if is_instance_valid(crosshair_label) and hit_marker_timer == 0.0:
@@ -432,6 +441,13 @@ func _build_hud() -> void:
 	status_label.text = "Arraste o lado direito para olhar"
 	status_label.position = Vector2(20, 155)
 	layer.add_child(status_label)
+	damage_overlay = ColorRect.new()
+	damage_overlay.name = "Damage_Flash"
+	damage_overlay.color = Color(0.85, 0.025, 0.015, 0.0)
+	damage_overlay.anchor_right = 1.0
+	damage_overlay.anchor_bottom = 1.0
+	damage_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(damage_overlay)
 	crosshair_label = Label.new()
 	crosshair_label.text = "+"
 	crosshair_label.anchor_left = 0.5
@@ -551,3 +567,10 @@ func _on_enemy_defeated() -> void:
 		second_wave_remaining = maxi(0, second_wave_remaining - 1)
 		if second_wave_remaining <= 0:
 			_complete_campaign_mission()
+
+func _on_player_damaged(_amount: int) -> void:
+	damage_flash_timer = 0.32
+	if is_instance_valid(damage_overlay):
+		damage_overlay.color = Color(0.85, 0.025, 0.015, 0.34)
+	if is_instance_valid(status_label):
+		status_label.text = "ATENÇÃO: VOCÊ ESTÁ SOB FOGO"
