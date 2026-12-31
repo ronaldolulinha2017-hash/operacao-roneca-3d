@@ -165,7 +165,10 @@ func _physics_process(delta: float) -> void:
 			strafe_direction *= -1.0 if randf() < 0.72 else 1.0
 		var lateral := Vector3(-flat_direction.z, 0.0, flat_direction.x) * strafe_direction
 		var movement := lateral * 0.72
-		if distance > 8.0:
+		if health <= 25:
+			# Hostis feridos tentam recuar para sobreviver, mantendo fogo de cobertura.
+			movement -= flat_direction * 0.95
+		elif distance > 8.0:
 			movement += flat_direction * 0.55
 		elif distance < 5.0:
 			movement -= flat_direction * 0.8
