@@ -3,6 +3,7 @@ class_name RonecaPlayer
 
 signal health_changed(value: int)
 signal ammo_changed(value: int)
+signal reload_state_changed(is_reloading: bool)
 signal hit_confirmed
 signal headshot_confirmed
 signal shot_fired
@@ -323,6 +324,7 @@ func reload_weapon() -> void:
 	if reloading or ammo == magazine_size or reserve_ammo <= 0:
 		return
 	reloading = true
+	reload_state_changed.emit(true)
 	if is_instance_valid(first_person_weapon) and not third_person:
 		if weapon_reload_tween and weapon_reload_tween.is_running():
 			weapon_reload_tween.kill()
@@ -345,6 +347,7 @@ func reload_weapon() -> void:
 	ammo += loaded
 	reserve_ammo -= loaded
 	reloading = false
+	reload_state_changed.emit(false)
 	ammo_changed.emit(ammo)
 
 func take_damage(amount: int) -> void:
