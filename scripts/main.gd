@@ -947,8 +947,24 @@ func _on_health_changed(value: int) -> void:
 		health_label.text = "VIDA CRÍTICA: %d" % value if value <= 25 else "VIDA: %d" % value
 
 func _on_ammo_changed(value: int) -> void:
-	if is_instance_valid(ammo_label):
-		ammo_label.text = "MUNIÇÃO: %d / %d" % [value, player.reserve_ammo]
+	if is_instance_valid(ammo_label) and is_instance_valid(player):
+		_refresh_ammo_hud()
+
+func _refresh_ammo_hud() -> void:
+	if not is_instance_valid(ammo_label) or not is_instance_valid(player):
+		return
+	var current_ammo := player.ammo
+	var reserve := player.reserve_ammo
+	ammo_label.text = "MUNIÇÃO: %d / %d" % [current_ammo, reserve]
+	var ammo_color := Color(0.92, 0.96, 0.84)
+	if current_ammo <= 5:
+		ammo_color = Color(1.0, 0.24, 0.18)
+	elif current_ammo <= 10:
+		ammo_color = Color(1.0, 0.72, 0.22)
+	if current_ammo == 0 and reserve == 0:
+		ammo_label.text = "SEM MUNIÇÃO"
+		ammo_color = Color(1.0, 0.18, 0.12)
+	ammo_label.add_theme_color_override("font_color", ammo_color)
 
 func _on_reload_state_changed(is_reloading: bool) -> void:
 	if not is_instance_valid(ammo_label):
@@ -957,8 +973,7 @@ func _on_reload_state_changed(is_reloading: bool) -> void:
 		ammo_label.text = "RECARREGANDO..."
 		ammo_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.28))
 	else:
-		ammo_label.text = "MUNIÇÃO: %d / %d" % [player.ammo, player.reserve_ammo]
-		ammo_label.add_theme_color_override("font_color", Color(0.92, 0.96, 0.84))
+		_refresh_ammo_hud()
 
 func _on_shot_fired() -> void:
 	shots_fired += 1
