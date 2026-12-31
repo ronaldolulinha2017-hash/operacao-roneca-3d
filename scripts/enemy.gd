@@ -164,6 +164,10 @@ func _physics_process(delta: float) -> void:
 	var distance := offset.length()
 	var flat_direction := Vector3(offset.x, 0.0, offset.z).normalized()
 	var can_see_target := distance <= attack_range and _has_line_of_sight()
+	# Inimigos muito feridos adotam uma postura mais baixa sob pressão.
+	var should_crouch := health <= 25 and distance < 10.0
+	var crouch_scale := 0.82 if should_crouch else 1.0
+	visual.scale.y = lerpf(visual.scale.y, crouch_scale, minf(1.0, delta * 3.5))
 
 	# Reação a impacto: interrompe o avanço por um instante antes de retomar o combate.
 	if stagger_time > 0.0:
