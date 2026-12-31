@@ -15,6 +15,7 @@ var uniform_material: StandardMaterial3D
 var armor_material: StandardMaterial3D
 var walk_phase := 0.0
 var stagger_time := 0.0
+var hit_flash_time := 0.0
 var is_defeated := false
 
 func _mat(color: Color, metal := 0.0) -> StandardMaterial3D:
@@ -99,13 +100,17 @@ func _physics_process(delta: float) -> void:
 		return
 	attack_timer = maxf(0.0, attack_timer - delta)
 	stagger_time = maxf(0.0, stagger_time - delta)
+	hit_flash_time = maxf(0.0, hit_flash_time - delta)
 	var offset := target.global_position - global_position
 	var distance := offset.length()
 	var flat_direction := Vector3(offset.x, 0.0, offset.z).normalized()
 	var can_see_target := distance <= attack_range and _has_line_of_sight()
 
-	# Hostis avançam quando perdem contato visual e só atacam com visão desobstruída.
-	if not can_see_target:
+	# Reação a impacto: interrompe o avanço por um instante antes de retomar o combate.
+	if stagger_time > 0.0:
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 7.0)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 7.0)
+	elif not can_see_target:
 		var desired := flat_direction
 		var space := get_world_3d().direct_space_state
 		var probe_from := global_position + Vector3(0, 1.0, 0)
