@@ -476,7 +476,9 @@ func _process(delta: float) -> void:
 			var to_player := player.global_position - ally.global_position
 			to_player.y = 0.0
 			if to_player.length() > 0.25:
-				ally.look_at(ally.global_position + to_player, Vector3.UP)
+				var return_direction := to_player.normalized()
+				var return_yaw := atan2(-return_direction.x, -return_direction.z)
+				ally.rotation.y = rotate_toward(ally.rotation.y, return_yaw, delta * 2.4)
 
 func _show_ally_tracer(start: Vector3, finish: Vector3) -> void:
 	# Rastro curto e luminoso para tornar visível o fogo de cobertura dos aliados.
