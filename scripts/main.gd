@@ -12,6 +12,7 @@ var status_label: Label
 var ammo_label: Label
 var eliminations_label: Label
 var accuracy_label: Label
+var mission_timer_label: Label
 var total_eliminations := 0
 var shots_fired := 0
 var shots_hit := 0
@@ -270,6 +271,8 @@ func _move_ally_with_obstacle_avoidance(ally: Node3D, destination: Vector3, delt
 func _process(delta: float) -> void:
 	if mission_phase < 3 and is_instance_valid(player):
 		mission_elapsed += delta
+		if is_instance_valid(mission_timer_label):
+			mission_timer_label.text = "TEMPO: %s" % _format_mission_time()
 	if damage_flash_timer > 0.0:
 		damage_flash_timer = maxf(0.0, damage_flash_timer - delta)
 		if is_instance_valid(damage_overlay):
@@ -716,6 +719,10 @@ func _build_hud() -> void:
 	accuracy_label = Label.new()
 	accuracy_label.text = "PRECISÃO: 0%"
 	vbox.add_child(accuracy_label)
+	mission_timer_label = Label.new()
+	mission_timer_label.text = "TEMPO: 00:00"
+	vbox.add_child(mission_timer_label)
+	panel.custom_minimum_size = Vector2(340, 150)
 	var pause_button := Button.new()
 	pause_button.text = "PAUSAR"
 	pause_button.anchor_left = 1.0
