@@ -364,9 +364,12 @@ func _process(delta: float) -> void:
 			for candidate in enemy_container.get_children():
 				if not candidate is RonecaEnemy or candidate.is_defeated:
 					continue
-				var distance := ally.global_position.distance_to(candidate.global_position)
-				if distance < nearest_distance:
-					nearest_distance = distance
+				var ally_distance := ally.global_position.distance_to(candidate.global_position)
+				var player_distance := player.global_position.distance_to(candidate.global_position)
+				# Prioriza hostis que ameaçam Rafael, sem perder de vista a posição do aliado.
+				var threat_score := player_distance * 0.65 + ally_distance * 0.35
+				if threat_score < nearest_distance:
+					nearest_distance = threat_score
 					nearest_enemy = candidate
 
 		if is_instance_valid(nearest_enemy):
