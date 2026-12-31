@@ -32,6 +32,7 @@ var empty_trigger_cooldown := 0.0
 var muzzle_flash_time := 0.0
 var muzzle_flash: MeshInstance3D
 var pitch := 0.0
+var camera_recoil := 0.0
 var mobile_move := Vector2.ZERO
 var camera_pivot: Node3D
 var camera: Camera3D
@@ -185,7 +186,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _apply_look(delta: Vector2) -> void:
 	rotate_y(-delta.x)
 	pitch = clampf(pitch - delta.y, -1.35, 1.35)
-	camera_pivot.rotation.x = pitch
+	camera_pivot.rotation.x = pitch + camera_recoil
 
 func set_mobile_sprint(enabled: bool) -> void:
 	mobile_sprint = enabled
@@ -207,6 +208,9 @@ func _physics_process(delta: float) -> void:
 	var direction := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
 	# Mirar e correr são estados exclusivos: prioriza precisão ao manter a mira.
 	is_sprinting = (Input.is_key_pressed(KEY_SHIFT) or mobile_sprint) and input.length() > 0.1 and not is_aiming
+	camera_recoil = move_toward(camera_recoil, 0.0, delta * 0.11)
+	if is_instance_valid(camera_pivot):
+		camera_pivot.rotation.x = pitch + camera_recoil
 	if is_instance_valid(camera):
 		var target_fov := 82.0 if is_sprinting else (52.0 if is_aiming else 75.0)
 		camera.fov = lerpf(camera.fov, target_fov, minf(1.0, delta * 8.0))
@@ -282,6 +286,7 @@ func fire_weapon() -> void:
 	fire_cooldown = 0.105
 	ammo_changed.emit(ammo)
 	shot_fired.emit()
+	camera_recoil = maxf(camera_recoil - (0.008 if is_aiming else 0.014), -0.055)
 	_play_weapon_recoil()
 	muzzle_flash_time = 0.055
 	var from := camera.global_position
