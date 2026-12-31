@@ -200,11 +200,24 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.2
 	move_and_slide()
+	_adjust_third_person_camera()
 	if input.length() > 0.1:
 		walk_phase += delta * (12.0 if is_sprinting else 8.0)
 		soldier_visual.position.y = absf(sin(walk_phase)) * 0.035
 	else:
 		soldier_visual.position.y = move_toward(soldier_visual.position.y, 0.0, delta * 0.1)
+
+func _adjust_third_person_camera() -> void:
+	if not third_person or not is_instance_valid(camera) or not is_instance_valid(camera_pivot):
+		return
+	camera.position = Vector3(0.0, 1.0, 4.2)
+	var desired_position := camera.global_position
+	var ray := PhysicsRayQueryParameters3D.create(camera_pivot.global_position, desired_position)
+	ray.exclude = [self]
+	ray.collision_mask = 1
+	var obstruction := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not obstruction.is_empty():
+		camera.global_position = obstruction.position + obstruction.normal * 0.18
 
 func _set_camera_mode() -> void:
 	if camera == null:
