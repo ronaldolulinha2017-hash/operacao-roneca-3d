@@ -21,6 +21,9 @@ var strafe_direction := 1.0
 var strafe_timer := 1.2
 var tracer_timer := 0.0
 var tracer_instance: MeshInstance3D
+var health_bar_root: Node3D
+var health_bar_fill: MeshInstance3D
+var health_bar_timer := 0.0
 
 func _mat(color: Color, metal := 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -42,6 +45,7 @@ func _ready() -> void:
 	health = max_health
 	_build_soldier()
 	_build_shot_tracer()
+	_build_health_bar()
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.36
@@ -105,6 +109,11 @@ func _physics_process(delta: float) -> void:
 		return
 	attack_timer = maxf(0.0, attack_timer - delta)
 	tracer_timer = maxf(0.0, tracer_timer - delta)
+	health_bar_timer = maxf(0.0, health_bar_timer - delta)
+	if is_instance_valid(health_bar_root):
+		health_bar_root.visible = health_bar_timer > 0.0
+		if is_instance_valid(target):
+			health_bar_root.look_at(target.global_position + Vector3(0, 1.4, 0), Vector3.UP)
 	if is_instance_valid(tracer_instance):
 		tracer_instance.visible = tracer_timer > 0.0
 	stagger_time = maxf(0.0, stagger_time - delta)
@@ -211,10 +220,46 @@ func _show_shot_tracer() -> void:
 	tracer_instance.visible = true
 	tracer_timer = 0.09
 
+func _build_health_bar() -> void:
+	health_bar_root = Node3D.new()
+	health_bar_root.name = "Enemy_Health_Bar"
+	health_bar_root.position = Vector3(0, 2.35, 0)
+	health_bar_root.visible = false
+	add_child(health_bar_root)
+	var background := MeshInstance3D.new()
+	var background_mesh := BoxMesh.new()
+	background_mesh.size = Vector3(0.96, 0.11, 0.055)
+	background.mesh = background_mesh
+	var background_material := StandardMaterial3D.new()
+	background_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	background_material.albedo_color = Color(0.035, 0.035, 0.035, 0.92)
+	background.material_override = background_material
+	health_bar_root.add_child(background)
+	health_bar_fill = MeshInstance3D.new()
+	var fill_mesh := BoxMesh.new()
+	fill_mesh.size = Vector3(0.88, 0.065, 0.07)
+	health_bar_fill.mesh = fill_mesh
+	var fill_material := StandardMaterial3D.new()
+	fill_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fill_material.albedo_color = Color(0.18, 0.82, 0.28)
+	health_bar_fill.material_override = fill_material
+	health_bar_fill.position.z = -0.012
+	health_bar_root.add_child(health_bar_fill)
+
+func _update_health_bar() -> void:
+	if not is_instance_valid(health_bar_root) or not is_instance_valid(health_bar_fill):
+		return
+	var ratio := clampf(float(health) / float(max_health), 0.0, 1.0)
+	health_bar_fill.scale.x = maxf(0.001, ratio)
+	health_bar_fill.position.x = -0.44 * (1.0 - ratio)
+	health_bar_timer = 2.8
+	health_bar_root.visible = health > 0
+
 func take_damage(amount: int) -> void:
 	if is_defeated:
 		return
 	health -= amount
+	_update_health_bar()
 	armor_material.albedo_color = Color(0.55, 0.16, 0.1)
 	if health <= 0:
 		is_defeated = true
