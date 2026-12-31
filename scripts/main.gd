@@ -409,6 +409,8 @@ func _process(delta: float) -> void:
 			ally_fire_timers[i] = maxf(0.0, ally_fire_timers[i] - delta)
 			if ally_fire_timers[i] <= 0.0:
 				ally_fire_timers[i] = 1.35 + float(i) * 0.12
+				var muzzle_position := ally.global_position + Vector3(0, 1.25, 0) - ally.global_transform.basis.z * 0.62
+				_show_ally_tracer(muzzle_position, aim_point)
 				nearest_enemy.take_damage(randi_range(7, 9))
 				if is_instance_valid(status_label):
 					status_label.text = "ESQUADRÃO: alvo visível sob fogo"
@@ -418,6 +420,25 @@ func _process(delta: float) -> void:
 			to_player.y = 0.0
 			if to_player.length() > 0.25:
 				ally.look_at(ally.global_position + to_player, Vector3.UP)
+
+func _show_ally_tracer(start: Vector3, finish: Vector3) -> void:
+	# Rastro curto e luminoso para tornar visível o fogo de cobertura dos aliados.
+	var tracer := MeshInstance3D.new()
+	var line_mesh := ImmediateMesh.new()
+	var tracer_material := StandardMaterial3D.new()
+	tracer_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tracer_material.albedo_color = Color(1.0, 0.78, 0.32, 0.92)
+	tracer_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tracer_material.no_depth_test = false
+	line_mesh.surface_begin(Mesh.PRIMITIVE_LINES, tracer_material)
+	line_mesh.surface_add_vertex(Vector3.ZERO)
+	line_mesh.surface_add_vertex(finish - start)
+	line_mesh.surface_end()
+	tracer.mesh = line_mesh
+	tracer.global_position = start
+	add_child(tracer)
+	get_tree().create_timer(0.075).timeout.connect(tracer.queue_free)
+
 
 func _build_enemies() -> void:
 	enemy_container = Node3D.new()
