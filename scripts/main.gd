@@ -965,7 +965,7 @@ func _on_enemy_defeated() -> void:
 			_complete_campaign_mission()
 
 func _on_player_damaged(amount: int) -> void:
-	total_damage_taken += maxi(0, amount)
+	total_damage_taken += mini(maxi(0, amount), player.health + maxi(0, amount))
 	damage_flash_timer = 0.32
 	if is_instance_valid(damage_overlay):
 		damage_overlay.color = Color(0.85, 0.025, 0.015, 0.34)
