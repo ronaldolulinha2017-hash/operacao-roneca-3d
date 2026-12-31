@@ -446,7 +446,10 @@ func _process(delta: float) -> void:
 			# Eleva os braços para uma postura de cobertura quando há um alvo visível.
 			for part in ally.get_children():
 				if part is MeshInstance3D and (part.name == "Arm_Left" or part.name == "Arm_Right"):
-					part.rotation.x = move_toward(part.rotation.x, -0.28, delta * 2.4)
+					var support_pose := -0.36 if part.name == "Arm_Left" else -0.22
+					part.rotation.x = move_toward(part.rotation.x, support_pose, delta * 2.4)
+					var inward_angle := -0.10 if part.name == "Arm_Left" else 0.08
+					part.rotation.z = move_toward(part.rotation.z, inward_angle, delta * 2.0)
 			ally_fire_timers[i] = maxf(0.0, ally_fire_timers[i] - delta)
 			if ally_fire_timers[i] <= 0.0:
 				# A cobertura acelera contra ameaças próximas e varia por integrante.
@@ -463,6 +466,7 @@ func _process(delta: float) -> void:
 			for part in ally.get_children():
 				if part is MeshInstance3D and (part.name == "Arm_Left" or part.name == "Arm_Right"):
 					part.rotation.x = move_toward(part.rotation.x, 0.0, delta * 2.0)
+					part.rotation.z = move_toward(part.rotation.z, 0.0, delta * 2.0)
 			var to_player := player.global_position - ally.global_position
 			to_player.y = 0.0
 			if to_player.length() > 0.25:
