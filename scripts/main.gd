@@ -534,16 +534,26 @@ func _process(delta: float) -> void:
 					part.rotation.z = move_toward(part.rotation.z, inward_angle, delta * 2.0)
 			ally_fire_timers[i] = maxf(0.0, ally_fire_timers[i] - delta)
 			if ally_fire_timers[i] <= 0.0:
-				# A cobertura acelera contra ameaças próximas e varia por integrante.
-				var target_distance := ally.global_position.distance_to(nearest_enemy.global_position)
-				var distance_cadence := lerpf(1.12, 1.72, clampf(target_distance / 26.0, 0.0, 1.0))
-				ally_fire_timers[i] = maxf(0.85, distance_cadence + randf_range(-0.13, 0.13) + float(i) * 0.045)
+				# Revalida a linha de tiro no instante do disparo: o alvo pode ter se escondido desde a última varredura.
 				var muzzle_position := ally.global_position + Vector3(0, 1.25, 0) - ally.global_transform.basis.z * 0.62
-				_show_ally_tracer(muzzle_position, aim_point)
-				ally_recoil[i] = -0.13
-				nearest_enemy.take_damage(randi_range(7, 9))
-				if is_instance_valid(status_label):
-					status_label.text = "ESQUADRÃO: alvo visível sob fogo"
+				var final_sight_query := PhysicsRayQueryParameters3D.create(muzzle_position, aim_point)
+				final_sight_query.exclude = [ally]
+				var final_sight_hit := get_world_3d().direct_space_state.intersect_ray(final_sight_query)
+				ally_fire_timers[i] = 0.16
+				if not final_sight_hit.is_empty() and final_sight_hit.collider == nearest_enemy:
+					# A cobertura acelera contra ameaças próximas e varia por integrante.
+					var target_distance := ally.global_position.distance_to(nearest_enemy.global_position)
+					var distance_cadence := lerpf(1.12, 1.72, clampf(target_distance / 26.0, 0.0, 1.0))
+					ally_fire_timers[i] = maxf(0.85, distance_cadence + randf_range(-0.13, 0.13) + float(i) * 0.045)
+					_show_ally_tracer(muzzle_position, aim_point)
+					ally_recoil[i] = -0.13
+					nearest_enemy.take_damage(randi_range(7, 9))
+					if is_instance_valid(status_label):
+						status_label.text = "ESQUADRÃO: alvo visível sob fogo"
+				else:
+					# Não causa dano nem desenha rastro através de cobertura; força nova busca.
+					ally_target_cache[i] = null
+					ally_target_scan_timers[i] = 0.0
 		else:
 			ally_fire_timers[i] = minf(ally_fire_timers[i], 0.35)
 			for part in ally.get_children():
