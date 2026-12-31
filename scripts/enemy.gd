@@ -256,11 +256,10 @@ func _update_health_bar() -> void:
 	health_bar_root.visible = health > 0
 
 func take_damage(amount: int) -> void:
-	if is_defeated:
+	if is_defeated or amount <= 0:
 		return
-	health -= amount
+	health = maxi(0, health - amount)
 	_update_health_bar()
-	armor_material.albedo_color = Color(0.55, 0.16, 0.1)
 	if health <= 0:
 		is_defeated = true
 		defeated.emit()
@@ -269,6 +268,7 @@ func take_damage(amount: int) -> void:
 		tween.parallel().tween_property(visual, "position:y", -0.65, 0.35)
 		tween.tween_callback(queue_free)
 	else:
+		armor_material.albedo_color = Color(0.55, 0.16, 0.1)
 		stagger_time = 0.22
 		hit_flash_time = 0.14
 		velocity += -global_transform.basis.z * 1.8
