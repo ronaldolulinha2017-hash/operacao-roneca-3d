@@ -248,8 +248,15 @@ func _move_ally_with_obstacle_avoidance(ally: Node3D, destination: Vector3, delt
 	var current := ally.global_position
 	var offset := destination - current
 	offset.y = 0.0
+	var follow_speed := 3.4
+	if is_instance_valid(player) and player is CharacterBody3D:
+		var player_speed := Vector2(player.velocity.x, player.velocity.z).length()
+		if player_speed > 5.0:
+			follow_speed = 6.2
+		elif player_speed > 2.0:
+			follow_speed = 4.6
 	if offset.length() < 0.08:
-		return current.move_toward(destination, delta * 3.4)
+		return current.move_toward(destination, delta * follow_speed)
 	var direction := offset.normalized()
 	var origin := current + Vector3(0, 0.95, 0)
 	var space := get_world_3d().direct_space_state
@@ -272,7 +279,7 @@ func _move_ally_with_obstacle_avoidance(ally: Node3D, destination: Vector3, delt
 			direction = side if int(ally.get_instance_id()) % 2 == 0 else -side
 		else:
 			return current
-	var step := direction * minf(delta * 3.4, offset.length())
+	var step := direction * minf(delta * follow_speed, offset.length())
 	return current + step
 
 func _process(delta: float) -> void:
