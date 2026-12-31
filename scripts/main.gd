@@ -18,6 +18,7 @@ var total_eliminations := 0
 var total_damage_taken := 0
 var shots_fired := 0
 var shots_hit := 0
+var headshots := 0
 var mission_elapsed := 0.0
 var health_label: Label
 var objective_label: Label
@@ -624,7 +625,7 @@ func _show_game_over_screen() -> void:
 	heading.add_theme_color_override("font_color", Color(1.0, 0.22, 0.16))
 	content.add_child(heading)
 	var details := Label.new()
-	details.text = "CAPITÃO RAFAEL FORA DE COMBATE\nTEMPO: %s // ELIMINAÇÕES: %d\nPRECISÃO: %d%% // DANO SOFRIDO: %d" % [_format_mission_time(), total_eliminations, _get_accuracy_percent(), total_damage_taken]
+	details.text = "CAPITÃO RAFAEL FORA DE COMBATE\nTEMPO: %s // ELIMINAÇÕES: %d\nPRECISÃO: %d%% // TIROS NA CABEÇA: %d\nDANO SOFRIDO: %d" % [_format_mission_time(), total_eliminations, _get_accuracy_percent(), headshots, total_damage_taken]
 	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(details)
 	var retry := Button.new()
@@ -670,7 +671,7 @@ func _show_mission_complete_screen() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(subtitle)
 	var result := Label.new()
-	result.text = "TEMPO: %s\nELIMINAÇÕES: %d // VIDA: %d\nPRECISÃO: %d%% (%d/%d)\nDANO SOFRIDO: %d\nCLASSIFICAÇÃO: %s" % [_format_mission_time(), total_eliminations, player.health, _get_accuracy_percent(), shots_hit, shots_fired, total_damage_taken, _get_mission_rank()]
+	result.text = "TEMPO: %s\nELIMINAÇÕES: %d // VIDA: %d\nPRECISÃO: %d%% (%d/%d)\nTIROS NA CABEÇA: %d\nDANO SOFRIDO: %d\nCLASSIFICAÇÃO: %s" % [_format_mission_time(), total_eliminations, player.health, _get_accuracy_percent(), shots_hit, shots_fired, headshots, total_damage_taken, _get_mission_rank()]
 	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(result)
 	var unlock := Label.new()
@@ -947,6 +948,7 @@ func _on_hit_confirmed() -> void:
 		status_label.text = "ALVO ATINGIDO"
 
 func _on_headshot_confirmed() -> void:
+	headshots += 1
 	hit_marker_timer = 0.24
 	if is_instance_valid(crosshair_label):
 		crosshair_label.text = "✦"
