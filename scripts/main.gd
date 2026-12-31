@@ -40,6 +40,8 @@ var ally_nodes: Array[Node3D] = []
 var ally_fire_timers: Array[float] = []
 var ally_walk_phases: Array[float] = []
 var ally_recoil: Array[float] = []
+var ally_target_cache: Array[Node3D] = []
+var ally_target_scan_timers: Array[float] = []
 var ally_offsets: Array[Vector3] = [Vector3(-2.4, 0, 2.8), Vector3(2.4, 0, 3.5), Vector3(0, 0, 5.2)]
 var move_flags := {"up": false, "down": false, "left": false, "right": false}
 
@@ -201,6 +203,9 @@ func _build_allies() -> void:
 		ally_fire_timers.append(0.5 + float(i) * 0.45)
 		ally_walk_phases.append(0.0)
 		ally_recoil.append(0.0)
+		ally_target_cache.append(null)
+		# Distribui as verificações para evitar três picos de raycast no mesmo frame.
+		ally_target_scan_timers.append(float(i) * 0.07)
 
 func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> void:
 	var uniform := StandardMaterial3D.new()
@@ -465,32 +470,45 @@ func _process(delta: float) -> void:
 				var breathing_amount := sin(breathing_phase) * (0.012 if ally_is_walking else 0.022)
 				part.scale.y = 1.0 + breathing_amount
 
-		# O aliado procura o hostil vivo mais próximo e oferece fogo de cobertura.
+		# Atualiza a seleção de alvo em intervalos curtos, reduzindo raycasts por frame no Android.
 		var nearest_enemy: RonecaEnemy
-		var nearest_distance := 24.0
-		if is_instance_valid(enemy_container):
-			for candidate in enemy_container.get_children():
-				if not candidate is RonecaEnemy or candidate.is_defeated:
-					continue
-				var ally_distance := ally.global_position.distance_to(candidate.global_position)
-				if ally_distance > 26.0:
-					continue
-				# Só seleciona alvos visíveis: o esquadrão não desperdiça fogo contra paredes.
-				var candidate_aim := candidate.global_position + Vector3(0, 1.15, 0)
-				var sight_query := PhysicsRayQueryParameters3D.create(ally.global_position + Vector3(0, 1.25, 0), candidate_aim)
-				sight_query.exclude = [ally]
-				var sight_hit := get_world_3d().direct_space_state.intersect_ray(sight_query)
-				if sight_hit.is_empty() or sight_hit.collider != candidate:
-					continue
-				var player_distance := player.global_position.distance_to(candidate.global_position)
-				# Prioriza hostis que ameaçam Rafael, sem perder de vista a posição do aliado.
-				var threat_score := player_distance * 0.65 + ally_distance * 0.35
-				# O esquadrão dá prioridade moderada a hostis já enfraquecidos para concluir ameaças.
-				if candidate.health <= 25:
-					threat_score -= 3.5
-				if threat_score < nearest_distance:
-					nearest_distance = threat_score
-					nearest_enemy = candidate
+		ally_target_scan_timers[i] = maxf(0.0, ally_target_scan_timers[i] - delta)
+		var cached_target := ally_target_cache[i] as RonecaEnemy
+		if not is_instance_valid(cached_target) or cached_target.is_defeated:
+			ally_target_cache[i] = null
+			cached_target = null
+			ally_target_scan_timers[i] = 0.0
+		if ally_target_scan_timers[i] <= 0.0:
+			ally_target_scan_timers[i] = 0.18 + float(i) * 0.045
+			var best_candidate: RonecaEnemy
+			var nearest_distance := 24.0
+			if is_instance_valid(enemy_container):
+				for candidate in enemy_container.get_children():
+					if not candidate is RonecaEnemy or candidate.is_defeated:
+						continue
+					var ally_distance := ally.global_position.distance_to(candidate.global_position)
+					if ally_distance > 26.0:
+						continue
+					# Só seleciona alvos visíveis: o esquadrão não desperdiça fogo contra paredes.
+					var candidate_aim := candidate.global_position + Vector3(0, 1.15, 0)
+					var sight_query := PhysicsRayQueryParameters3D.create(ally.global_position + Vector3(0, 1.25, 0), candidate_aim)
+					sight_query.exclude = [ally]
+					var sight_hit := get_world_3d().direct_space_state.intersect_ray(sight_query)
+					if sight_hit.is_empty() or sight_hit.collider != candidate:
+						continue
+					var player_distance := player.global_position.distance_to(candidate.global_position)
+					# Prioriza hostis que ameaçam Rafael, sem perder de vista a posição do aliado.
+					var threat_score := player_distance * 0.65 + ally_distance * 0.35
+					# O esquadrão dá prioridade moderada a hostis já enfraquecidos para concluir ameaças.
+					if candidate.health <= 25:
+						threat_score -= 3.5
+					if threat_score < nearest_distance:
+						nearest_distance = threat_score
+						best_candidate = candidate
+			ally_target_cache[i] = best_candidate
+			cached_target = best_candidate
+		if is_instance_valid(cached_target) and not cached_target.is_defeated:
+			nearest_enemy = cached_target
 
 		var squad_head := ally.get_node_or_null("Head") as MeshInstance3D
 		if is_instance_valid(squad_head):
