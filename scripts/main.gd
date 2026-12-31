@@ -289,6 +289,16 @@ func _process(delta: float) -> void:
 		if is_instance_valid(crosshair_label) and hit_marker_timer == 0.0:
 			crosshair_label.text = "+"
 			crosshair_label.add_theme_color_override("font_color", Color(0.92, 0.96, 0.84, 0.92))
+	if is_instance_valid(crosshair_label) and is_instance_valid(player) and hit_marker_timer <= 0.0:
+		var base_size := 32.0
+		if player.is_sprinting:
+			base_size = 43.0
+		elif player.mobile_move.length() > 0.1 or Vector2(Input.get_action_strength("move_right") - Input.get_action_strength("move_left"), Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")).length() > 0.1:
+			base_size = 38.0
+		if player.is_aiming:
+			base_size = 24.0
+		var current_size := crosshair_label.get_theme_font_size("font_size")
+		crosshair_label.add_theme_font_size_override("font_size", roundi(lerpf(float(current_size), base_size, minf(1.0, delta * 9.0))))
 	if mission_phase >= 1 and mission_phase < 3:
 		var beacon_pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.004)
 		if is_instance_valid(extraction_light):
