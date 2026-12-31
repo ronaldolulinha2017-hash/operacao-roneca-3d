@@ -308,5 +308,6 @@ func take_damage(amount: int) -> void:
 	else:
 		armor_material.albedo_color = Color(0.55, 0.16, 0.1)
 		stagger_time = 0.22
+		attack_timer = maxf(attack_timer, 0.55)
 		hit_flash_time = 0.14
 		velocity += -global_transform.basis.z * 1.8
