@@ -192,9 +192,6 @@ func _physics_process(delta: float) -> void:
 	muzzle_flash_time = maxf(0.0, muzzle_flash_time - delta)
 	if is_instance_valid(muzzle_flash):
 		muzzle_flash.visible = muzzle_flash_time > 0.0 and not third_person
-	if is_instance_valid(camera):
-		var target_fov := 52.0 if is_aiming else 75.0
-		camera.fov = lerpf(camera.fov, target_fov, minf(1.0, delta * 12.0))
 	var keyboard := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
@@ -202,6 +199,9 @@ func _physics_process(delta: float) -> void:
 	var input := (keyboard + mobile_move).limit_length(1.0)
 	var direction := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
 	is_sprinting = (Input.is_key_pressed(KEY_SHIFT) or mobile_sprint) and input.length() > 0.1
+	if is_instance_valid(camera):
+		var target_fov := 82.0 if is_sprinting else (52.0 if is_aiming else 75.0)
+		camera.fov = lerpf(camera.fov, target_fov, minf(1.0, delta * 8.0))
 	var speed := sprint_speed if is_sprinting else walk_speed
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
