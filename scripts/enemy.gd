@@ -19,6 +19,8 @@ var hit_flash_time := 0.0
 var is_defeated := false
 var strafe_direction := 1.0
 var strafe_timer := 1.2
+var tracer_timer := 0.0
+var tracer_instance: MeshInstance3D
 
 func _mat(color: Color, metal := 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -39,6 +41,7 @@ func _part(parent: Node3D, mesh_resource: PrimitiveMesh, pos: Vector3, material:
 func _ready() -> void:
 	health = max_health
 	_build_soldier()
+	_build_shot_tracer()
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.36
@@ -101,6 +104,9 @@ func _physics_process(delta: float) -> void:
 	if is_defeated or not is_instance_valid(target):
 		return
 	attack_timer = maxf(0.0, attack_timer - delta)
+	tracer_timer = maxf(0.0, tracer_timer - delta)
+	if is_instance_valid(tracer_instance):
+		tracer_instance.visible = tracer_timer > 0.0
 	stagger_time = maxf(0.0, stagger_time - delta)
 	if hit_flash_time > 0.0:
 		hit_flash_time = maxf(0.0, hit_flash_time - delta)
@@ -158,6 +164,7 @@ func _physics_process(delta: float) -> void:
 		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
 		if attack_timer <= 0.0:
 			attack_timer = 1.65
+			_show_shot_tracer()
 			if target.has_method("take_damage"):
 				target.take_damage(6)
 	else:
@@ -178,6 +185,31 @@ func _physics_process(delta: float) -> void:
 		visual.position.y = absf(sin(walk_phase)) * 0.035
 	else:
 		visual.position.y = move_toward(visual.position.y, 0.0, delta * 0.1)
+
+func _build_shot_tracer() -> void:
+	tracer_instance = MeshInstance3D.new()
+	tracer_instance.name = "Incoming_Shot_Tracer"
+	var tracer_material := StandardMaterial3D.new()
+	tracer_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tracer_material.albedo_color = Color(1.0, 0.48, 0.12, 1.0)
+	tracer_material.emission_enabled = true
+	tracer_material.emission = Color(1.0, 0.22, 0.035)
+	tracer_material.emission_energy_multiplier = 2.5
+	tracer_instance.material_override = tracer_material
+	tracer_instance.visible = false
+	add_child(tracer_instance)
+
+func _show_shot_tracer() -> void:
+	if not is_instance_valid(target) or not is_instance_valid(tracer_instance):
+		return
+	var beam := ImmediateMesh.new()
+	beam.surface_begin(Mesh.PRIMITIVE_LINES)
+	beam.surface_add_vertex(Vector3(0.28, 1.12, -0.45))
+	beam.surface_add_vertex(to_local(target.global_position + Vector3(0, 1.1, 0)))
+	beam.surface_end()
+	tracer_instance.mesh = beam
+	tracer_instance.visible = true
+	tracer_timer = 0.09
 
 func take_damage(amount: int) -> void:
 	if is_defeated:
