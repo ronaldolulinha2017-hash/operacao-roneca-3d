@@ -316,9 +316,13 @@ func restore_health(amount: int) -> void:
 	if health != previous_health:
 		health_changed.emit(health)
 
-func add_reserve_ammo(amount: int) -> void:
+func add_reserve_ammo(amount: int) -> int:
+	var previous_reserve := reserve_ammo
 	reserve_ammo = mini(240, reserve_ammo + maxi(0, amount))
-	ammo_changed.emit(ammo)
+	var added := reserve_ammo - previous_reserve
+	if added > 0:
+		ammo_changed.emit(ammo)
+	return added
 
 func reload_weapon() -> void:
 	if reloading or ammo == magazine_size or reserve_ammo <= 0:
