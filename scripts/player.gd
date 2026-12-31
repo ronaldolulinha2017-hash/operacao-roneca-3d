@@ -210,6 +210,11 @@ func _physics_process(delta: float) -> void:
 		soldier_visual.position.y = absf(sin(walk_phase)) * 0.035
 	else:
 		soldier_visual.position.y = move_toward(soldier_visual.position.y, 0.0, delta * 0.1)
+	if is_instance_valid(first_person_weapon) and not third_person:
+		var sway_strength := 0.28 if is_aiming else 1.0
+		var movement_sway := 1.0 if input.length() > 0.1 else 0.18
+		var target_sway := Vector3(sin(walk_phase * 0.5) * 0.012, 0.0, sin(walk_phase) * 0.018) * sway_strength * movement_sway
+		first_person_weapon.rotation = first_person_weapon.rotation.lerp(target_sway, minf(1.0, delta * 7.0))
 
 func _adjust_third_person_camera() -> void:
 	if not third_person or not is_instance_valid(camera) or not is_instance_valid(camera_pivot):
