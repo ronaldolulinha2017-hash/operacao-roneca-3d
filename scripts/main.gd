@@ -19,6 +19,7 @@ var hit_marker_timer := 0.0
 var damage_flash_timer := 0.0
 var damage_overlay: ColorRect
 var victory_overlay: ColorRect
+var pause_overlay: ColorRect
 var enemy_container: Node3D
 var ally_nodes: Array[Node3D] = []
 var ally_fire_timers: Array[float] = []
@@ -613,6 +614,17 @@ func _build_hud() -> void:
 	eliminations_label = Label.new()
 	eliminations_label.text = "ELIMINAÇÕES: 0"
 	vbox.add_child(eliminations_label)
+	var pause_button := Button.new()
+	pause_button.text = "PAUSAR"
+	pause_button.anchor_left = 1.0
+	pause_button.anchor_right = 1.0
+	pause_button.offset_left = -118
+	pause_button.offset_right = -18
+	pause_button.offset_top = 18
+	pause_button.offset_bottom = 66
+	pause_button.focus_mode = Control.FOCUS_NONE
+	pause_button.pressed.connect(_toggle_pause_menu)
+	layer.add_child(pause_button)
 	status_label = Label.new()
 	status_label.text = "Arraste o lado direito para olhar"
 	status_label.position = Vector2(20, 155)
@@ -733,7 +745,63 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_R and is_instance_valid(player):
 		player.reload_weapon()
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_toggle_pause_menu()
+
+func _toggle_pause_menu() -> void:
+	if mission_phase == 3:
+		return
+	if get_tree().paused:
+		_resume_game()
+	else:
+		_show_pause_menu()
+
+func _show_pause_menu() -> void:
+	if is_instance_valid(pause_overlay):
+		return
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	pause_overlay = ColorRect.new()
+	pause_overlay.name = "Pause_Menu"
+	pause_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_overlay.color = Color(0.01, 0.025, 0.02, 0.86)
+	pause_overlay.anchor_right = 1.0
+	pause_overlay.anchor_bottom = 1.0
+	add_child(pause_overlay)
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -155
+	panel.offset_top = -105
+	panel.offset_right = 155
+	panel.offset_bottom = 105
+	pause_overlay.add_child(panel)
+	var content := VBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(content)
+	var heading := Label.new()
+	heading.text = "JOGO PAUSADO"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 25)
+	content.add_child(heading)
+	var resume_button := Button.new()
+	resume_button.text = "CONTINUAR"
+	resume_button.custom_minimum_size = Vector2(0, 48)
+	resume_button.pressed.connect(_resume_game)
+	content.add_child(resume_button)
+	var hint := Label.new()
+	hint.text = "OPERAÇÃO RONECA // 2032"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(hint)
+
+func _resume_game() -> void:
+	if is_instance_valid(pause_overlay):
+		pause_overlay.queue_free()
+		pause_overlay = null
+	get_tree().paused = false
+	if not OS.has_feature("android"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _on_health_changed(value: int) -> void:
 	if is_instance_valid(health_label):
