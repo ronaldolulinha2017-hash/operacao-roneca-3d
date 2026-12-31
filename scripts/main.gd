@@ -227,6 +227,7 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 	head.mesh = head_mesh
 	head.position = Vector3(0, 1.84, 0)
 	head.material_override = skin
+	head.name = "Head"
 	root.add_child(head)
 	var helmet := MeshInstance3D.new()
 	var helmet_mesh := SphereMesh.new()
@@ -440,6 +441,10 @@ func _process(delta: float) -> void:
 				var breathing_phase := float(Time.get_ticks_msec()) * 0.0022 + float(i) * 1.7
 				var breathing_amount := sin(breathing_phase) * (0.012 if ally_is_walking else 0.022)
 				part.scale.y = 1.0 + breathing_amount
+			if part.name == "Head":
+				var scan_phase := float(Time.get_ticks_msec()) * 0.00075 + float(i) * 2.1
+				var scan_amount := sin(scan_phase) * (0.07 if ally_is_walking else 0.16)
+				part.rotation.y = move_toward(part.rotation.y, scan_amount, delta * 0.45)
 
 		# O aliado procura o hostil vivo mais próximo e oferece fogo de cobertura.
 		var nearest_enemy: RonecaEnemy
