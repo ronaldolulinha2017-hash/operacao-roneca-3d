@@ -217,6 +217,7 @@ func _physics_process(delta: float) -> void:
 		if attack_timer <= 0.0:
 			attack_timer = randf_range(1.45, 1.95)
 			_show_shot_tracer()
+			_show_muzzle_flash()
 			_animate_rifle_recoil()
 			if target.has_method("take_damage") and _enemy_shot_hits_target(distance):
 				target.take_damage(6)
@@ -252,6 +253,26 @@ func _physics_process(delta: float) -> void:
 		var walking_pose := sin(walk_phase + arm_phase) * 0.16 * stride if horizontal_speed > 0.2 else 0.0
 		var combat_pose := -0.38 if can_see_target else walking_pose
 		enemy_arms[i].rotation.x = lerpf(enemy_arms[i].rotation.x, combat_pose, minf(1.0, delta * 8.0))
+
+func _show_muzzle_flash() -> void:
+	# Clarão breve na ponta do rifle durante o disparo à distância.
+	var flash := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.085
+	sphere.height = 0.17
+	flash.mesh = sphere
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(1.0, 0.72, 0.24)
+	material.emission_enabled = true
+	material.emission = Color(1.0, 0.48, 0.12)
+	material.emission_energy_multiplier = 3.0
+	flash.material_override = material
+	flash.position = Vector3(0.27, 1.12, -0.78)
+	visual.add_child(flash)
+	var tween := create_tween()
+	tween.tween_property(flash, "scale", Vector3(0.15, 0.15, 0.15), 0.065)
+	tween.tween_callback(flash.queue_free)
 
 func _animate_rifle_recoil() -> void:
 	if not is_instance_valid(enemy_rifle):
