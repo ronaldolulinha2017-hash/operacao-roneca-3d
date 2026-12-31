@@ -311,16 +311,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	if is_instance_valid(ammo_label):
-		if player.ammo <= 5 and not player.reloading:
-			var ammo_pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.012)
-			ammo_label.add_theme_color_override("font_color", Color(1.0, 0.18 + ammo_pulse * 0.2, 0.08))
-			ammo_label.text = "MUNIÇÃO CRÍTICA: %d / %d" % [player.ammo, player.reserve_ammo]
-		elif player.reloading:
-			ammo_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.25))
-			ammo_label.text = "RECARREGANDO... %d / %d" % [player.ammo, player.reserve_ammo]
-		else:
-			ammo_label.add_theme_color_override("font_color", Color(0.9, 0.95, 0.86))
-			ammo_label.text = "MUNIÇÃO: %d / %d" % [player.ammo, player.reserve_ammo]
+		_refresh_ammo_hud()
 	if is_instance_valid(health_label):
 		if player.health <= 25:
 			var pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.008)
@@ -962,19 +953,28 @@ func _refresh_ammo_hud() -> void:
 		return
 	var current_ammo := player.ammo
 	var reserve := player.reserve_ammo
-	ammo_label.text = "MUNIÇÃO: %d / %d" % [current_ammo, reserve]
 	var ammo_color := Color(0.92, 0.96, 0.84)
-	if current_ammo <= 5:
-		ammo_color = Color(1.0, 0.24, 0.18)
-	elif current_ammo <= 10:
-		ammo_color = Color(1.0, 0.72, 0.22)
-	elif reserve <= 10:
-		ammo_color = Color(1.0, 0.24, 0.18)
-	elif reserve <= 30:
-		ammo_color = Color(1.0, 0.72, 0.22)
-	if current_ammo == 0 and reserve == 0:
+	if player.reloading:
+		ammo_label.text = "RECARREGANDO... %d / %d" % [current_ammo, reserve]
+		ammo_color = Color(1.0, 0.78, 0.25)
+	elif current_ammo == 0 and reserve == 0:
 		ammo_label.text = "SEM MUNIÇÃO"
 		ammo_color = Color(1.0, 0.18, 0.12)
+	elif current_ammo <= 5:
+		var ammo_pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.012)
+		ammo_label.text = "MUNIÇÃO CRÍTICA: %d / %d" % [current_ammo, reserve]
+		ammo_color = Color(1.0, 0.18 + ammo_pulse * 0.2, 0.08)
+	elif current_ammo <= 10:
+		ammo_label.text = "MUNIÇÃO BAIXA: %d / %d" % [current_ammo, reserve]
+		ammo_color = Color(1.0, 0.72, 0.22)
+	elif reserve <= 10:
+		ammo_label.text = "RESERVA CRÍTICA: %d / %d" % [current_ammo, reserve]
+		ammo_color = Color(1.0, 0.24, 0.18)
+	elif reserve <= 30:
+		ammo_label.text = "RESERVA BAIXA: %d / %d" % [current_ammo, reserve]
+		ammo_color = Color(1.0, 0.72, 0.22)
+	else:
+		ammo_label.text = "MUNIÇÃO: %d / %d" % [current_ammo, reserve]
 	ammo_label.add_theme_color_override("font_color", ammo_color)
 
 func _on_reload_state_changed(is_reloading: bool) -> void:
