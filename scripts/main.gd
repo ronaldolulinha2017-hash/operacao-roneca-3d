@@ -21,6 +21,10 @@ var shots_fired := 0
 var shots_hit := 0
 var headshots := 0
 var mission_elapsed := 0.0
+var missions_completed := 0
+var best_mission_time := 0.0
+var best_mission_rank := "NENHUMA"
+var campaign_progress := ConfigFile.new()
 var health_label: Label
 var objective_label: Label
 var crosshair_label: Label
@@ -40,6 +44,7 @@ var ally_offsets: Array[Vector3] = [Vector3(-2.4, 0, 2.8), Vector3(2.4, 0, 3.5),
 var move_flags := {"up": false, "down": false, "left": false, "right": false}
 
 func _ready() -> void:
+	_load_campaign_progress()
 	if not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_build_environment()
@@ -765,6 +770,7 @@ func _spawn_second_wave() -> void:
 func _complete_campaign_mission() -> void:
 	if mission_phase == 3:
 		return
+	_save_campaign_result()
 	mission_phase = 3
 	# Ao concluir por tempo ou eliminação, encerra a atividade dos hostis restantes.
 	if is_instance_valid(enemy_container):
@@ -776,8 +782,36 @@ func _complete_campaign_mission() -> void:
 	status_label.text = "ZONA SEGURA // ESQUADRÃO RONECA PRONTO PARA A PRÓXIMA OPERAÇÃO"
 	_show_mission_complete_screen()
 
+func _load_campaign_progress() -> void:
+	var load_error := campaign_progress.load("user://campaign_progress.cfg")
+	if load_error != OK:
+		return
+	missions_completed = int(campaign_progress.get_value("campaign", "missions_completed", 0))
+	best_mission_time = float(campaign_progress.get_value("campaign", "best_mission_time", 0.0))
+	best_mission_rank = str(campaign_progress.get_value("campaign", "best_mission_rank", "NENHUMA"))
+
+func _save_campaign_result() -> void:
+	var first_completion := missions_completed == 0
+	missions_completed = maxi(missions_completed, 1)
+	if best_mission_time <= 0.0 or mission_elapsed < best_mission_time:
+		best_mission_time = mission_elapsed
+	best_mission_rank = _get_mission_rank()
+	campaign_progress.set_value("campaign", "missions_completed", missions_completed)
+	campaign_progress.set_value("campaign", "best_mission_time", best_mission_time)
+	campaign_progress.set_value("campaign", "best_mission_rank", best_mission_rank)
+	campaign_progress.set_value("campaign", "mission_01_unlocked", true)
+	var save_error := campaign_progress.save("user://campaign_progress.cfg")
+	if save_error != OK:
+		push_warning("Não foi possível salvar o progresso da campanha: %s" % save_error)
+
 func _format_mission_time() -> String:
 	var total_seconds := int(floor(mission_elapsed))
+	return "%02d:%02d" % [int(total_seconds / 60), total_seconds % 60]
+
+func _format_saved_time() -> String:
+	if best_mission_time <= 0.0:
+		return "--:--"
+	var total_seconds := int(floor(best_mission_time))
 	return "%02d:%02d" % [int(total_seconds / 60), total_seconds % 60]
 
 func _get_accuracy_percent() -> int:
@@ -875,12 +909,12 @@ func _show_mission_complete_screen() -> void:
 	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(result)
 	var unlock := Label.new()
-	unlock.text = "CAMPANHA DESBLOQUEADA"
+	unlock.text = "CAMPANHA DESBLOQUEADA // MISSÕES CONCLUÍDAS: %d" % missions_completed
 	unlock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	unlock.add_theme_color_override("font_color", Color(0.95, 0.78, 0.32))
 	content.add_child(unlock)
 	var footer := Label.new()
-	footer.text = "ESQUADRÃO RONECA // OPERAÇÃO CONCLUÍDA"
+	footer.text = "MELHOR TEMPO: %s // MELHOR CLASSIFICAÇÃO: %s" % [_format_saved_time(), best_mission_rank]
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(footer)
 	var replay_button := Button.new()
