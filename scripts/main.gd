@@ -340,8 +340,8 @@ func _build_enemies() -> void:
 func _build_ammo_pickups() -> void:
 	# Caixas de munição opcionais espalhadas pela área de combate.
 	for data in [
-		{"position": Vector3(-5.5, 0.0, 7.0), "amount": 60},
-		{"position": Vector3(5.5, 0.0, -1.0), "amount": 60}
+		{"position": Vector3(-5.5, 0.35, 7.0), "amount": 60},
+		{"position": Vector3(5.5, 0.35, -1.0), "amount": 60}
 	]:
 		var pickup := Area3D.new()
 		pickup.name = "Ammo_Crate"
