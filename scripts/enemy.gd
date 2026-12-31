@@ -25,6 +25,7 @@ var health_bar_root: Node3D
 var health_bar_fill: MeshInstance3D
 var health_bar_timer := 0.0
 var enemy_legs: Array[MeshInstance3D] = []
+var enemy_arms: Array[MeshInstance3D] = []
 
 func _mat(color: Color, metal := 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -85,7 +86,8 @@ func _build_soldier() -> void:
 		var arm := CapsuleMesh.new()
 		arm.radius = 0.125
 		arm.height = 0.65
-		_part(visual, arm, Vector3(side * 0.5, 1.15, -0.02), uniform_material, "Arm")
+		var arm_instance := _part(visual, arm, Vector3(side * 0.5, 1.15, -0.02), uniform_material, "Arm")
+		enemy_arms.append(arm_instance)
 	var head := SphereMesh.new()
 	head.radius = 0.2
 	head.height = 0.4
@@ -237,10 +239,15 @@ func _physics_process(delta: float) -> void:
 		for i in range(enemy_legs.size()):
 			var phase_offset := 0.0 if i == 0 else PI
 			enemy_legs[i].rotation.x = sin(walk_phase + phase_offset) * 0.34 * stride
+		for i in range(enemy_arms.size()):
+			var arm_phase := PI if i == 0 else 0.0
+			enemy_arms[i].rotation.x = sin(walk_phase + arm_phase) * 0.16 * stride
 	else:
 		visual.position.y = move_toward(visual.position.y, 0.0, delta * 0.1)
 		for leg_instance in enemy_legs:
 			leg_instance.rotation.x = move_toward(leg_instance.rotation.x, 0.0, delta * 2.8)
+		for arm_instance in enemy_arms:
+			arm_instance.rotation.x = move_toward(arm_instance.rotation.x, 0.0, delta * 2.8)
 
 func _enemy_melee_hits_target() -> bool:
 	# O golpe corpo a corpo exige proximidade real e não acerta automaticamente.
