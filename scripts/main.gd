@@ -8,6 +8,8 @@ var second_wave_timer := 45.0
 var extraction_area: Area3D
 var status_label: Label
 var ammo_label: Label
+var eliminations_label: Label
+var total_eliminations := 0
 var health_label: Label
 var objective_label: Label
 var crosshair_label: Label
@@ -543,6 +545,9 @@ func _build_hud() -> void:
 	ammo_label = Label.new()
 	ammo_label.text = "MUNIÇÃO: 30 / 120"
 	vbox.add_child(ammo_label)
+	eliminations_label = Label.new()
+	eliminations_label.text = "ELIMINAÇÕES: 0"
+	vbox.add_child(eliminations_label)
 	status_label = Label.new()
 	status_label.text = "Arraste o lado direito para olhar"
 	status_label.position = Vector2(20, 155)
@@ -681,6 +686,11 @@ func _on_hit_confirmed() -> void:
 		status_label.text = "ALVO ATINGIDO"
 
 func _on_enemy_defeated() -> void:
+	total_eliminations += 1
+	if is_instance_valid(eliminations_label):
+		eliminations_label.text = "ELIMINAÇÕES: %d" % total_eliminations
+	if is_instance_valid(status_label):
+		status_label.text = "HOSTIL NEUTRALIZADO // +1 ELIMINAÇÃO"
 	if mission_phase == 0:
 		enemies_remaining = maxi(0, enemies_remaining - 1)
 		objective_label.text = "HOSTIS RESTANTES: %d" % enemies_remaining
