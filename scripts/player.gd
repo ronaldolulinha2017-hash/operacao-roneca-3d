@@ -38,6 +38,9 @@ var walk_phase := 0.0
 var weapon_rest_position := Vector3.ZERO
 var weapon_recoil_tween: Tween
 var weapon_reload_tween: Tween
+var magazine_reload_tween: Tween
+var weapon_magazine: MeshInstance3D
+var magazine_rest_position := Vector3.ZERO
 
 func _ready() -> void:
 	max_health = maxi(1, max_health)
@@ -142,6 +145,8 @@ func _build_first_person_weapon() -> void:
 	var magazine := BoxMesh.new()
 	magazine.size = Vector3(0.09, 0.24, 0.12)
 	_piece(first_person_weapon, magazine, Vector3(0, -0.17, 0.07), grip, "Rifle_Magazine")
+	weapon_magazine = first_person_weapon.get_node("Rifle_Magazine") as MeshInstance3D
+	magazine_rest_position = weapon_magazine.position
 	var optic := BoxMesh.new()
 	optic.size = Vector3(0.07, 0.08, 0.1)
 	_piece(first_person_weapon, optic, Vector3(0, 0.11, -0.04), gun, "Optic")
@@ -303,6 +308,13 @@ func reload_weapon() -> void:
 		weapon_reload_tween.tween_property(first_person_weapon, "position", weapon_rest_position + Vector3(0.0, -0.14, 0.12), 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		weapon_reload_tween.tween_interval(0.92)
 		weapon_reload_tween.tween_property(first_person_weapon, "position", weapon_rest_position, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(weapon_magazine) and not third_person:
+		if magazine_reload_tween and magazine_reload_tween.is_running():
+			magazine_reload_tween.kill()
+		magazine_reload_tween = create_tween()
+		magazine_reload_tween.tween_property(weapon_magazine, "position", magazine_rest_position + Vector3(0.0, -0.20, 0.05), 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		magazine_reload_tween.tween_interval(0.82)
+		magazine_reload_tween.tween_property(weapon_magazine, "position", magazine_rest_position, 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await get_tree().create_timer(1.65, false).timeout
 	if not is_inside_tree():
 		return
