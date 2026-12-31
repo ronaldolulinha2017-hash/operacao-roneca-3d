@@ -172,6 +172,7 @@ func _build_player() -> void:
 	player.health_changed.connect(_on_health_changed)
 	player.ammo_changed.connect(_on_ammo_changed)
 	player.hit_confirmed.connect(_on_hit_confirmed)
+	player.headshot_confirmed.connect(_on_headshot_confirmed)
 	player.shot_fired.connect(_on_shot_fired)
 	player.damage_taken.connect(_on_player_damaged)
 	player.player_defeated.connect(_show_game_over_screen)
@@ -944,6 +945,14 @@ func _on_hit_confirmed() -> void:
 		crosshair_label.text = "×"
 	if is_instance_valid(status_label):
 		status_label.text = "ALVO ATINGIDO"
+
+func _on_headshot_confirmed() -> void:
+	hit_marker_timer = 0.24
+	if is_instance_valid(crosshair_label):
+		crosshair_label.text = "✦"
+		crosshair_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.2))
+	if is_instance_valid(status_label):
+		status_label.text = "TIRO NA CABEÇA // DANO CRÍTICO"
 
 func _update_accuracy_hud() -> void:
 	if is_instance_valid(accuracy_label):
