@@ -427,8 +427,11 @@ func _show_ally_tracer(start: Vector3, finish: Vector3) -> void:
 	var line_mesh := ImmediateMesh.new()
 	var tracer_material := StandardMaterial3D.new()
 	tracer_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tracer_material.albedo_color = Color(1.0, 0.78, 0.32, 0.92)
+	tracer_material.albedo_color = Color(1.0, 0.78, 0.32, 0.96)
 	tracer_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tracer_material.emission_enabled = true
+	tracer_material.emission = Color(1.0, 0.48, 0.12)
+	tracer_material.emission_energy_multiplier = 2.8
 	tracer_material.no_depth_test = false
 	line_mesh.surface_begin(Mesh.PRIMITIVE_LINES, tracer_material)
 	line_mesh.surface_add_vertex(Vector3.ZERO)
