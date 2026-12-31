@@ -44,9 +44,6 @@ jobs:
           printf '%s' "${GODOT_VERSION}.stable" > "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/version.txt"
           godot --version
 
-      - name: Install project Android build template
-        run: timeout 120s godot --headless --editor --path . --install-android-build-template --quit
-
       - name: Configure Android debug signing
         run: |
           mkdir -p "$HOME/.android" "$HOME/.config/godot"
