@@ -443,6 +443,23 @@ func _show_ally_tracer(start: Vector3, finish: Vector3) -> void:
 	add_child(tracer)
 	get_tree().create_timer(0.075).timeout.connect(tracer.queue_free)
 
+	# Pequeno clarão na boca do rifle acompanha cada disparo do aliado.
+	var muzzle_flash := MeshInstance3D.new()
+	var flash_mesh := SphereMesh.new()
+	flash_mesh.radius = 0.075
+	flash_mesh.height = 0.15
+	muzzle_flash.mesh = flash_mesh
+	var flash_material := StandardMaterial3D.new()
+	flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flash_material.albedo_color = Color(1.0, 0.72, 0.25)
+	flash_material.emission_enabled = true
+	flash_material.emission = Color(1.0, 0.42, 0.08)
+	flash_material.emission_energy_multiplier = 4.0
+	muzzle_flash.material_override = flash_material
+	muzzle_flash.global_position = start
+	add_child(muzzle_flash)
+	get_tree().create_timer(0.055).timeout.connect(muzzle_flash.queue_free)
+
 
 func _build_enemies() -> void:
 	enemy_container = Node3D.new()
