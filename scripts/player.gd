@@ -267,7 +267,7 @@ func reload_weapon() -> void:
 	if reloading or ammo == magazine_size or reserve_ammo <= 0:
 		return
 	reloading = true
-	await get_tree().create_timer(1.65).timeout
+	await get_tree().create_timer(1.65, false).timeout
 	if not is_inside_tree():
 		return
 	var needed := magazine_size - ammo
