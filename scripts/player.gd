@@ -37,6 +37,7 @@ var first_person_weapon: Node3D
 var walk_phase := 0.0
 var weapon_rest_position := Vector3.ZERO
 var weapon_recoil_tween: Tween
+var weapon_reload_tween: Tween
 
 func _ready() -> void:
 	max_health = maxi(1, max_health)
@@ -295,6 +296,13 @@ func reload_weapon() -> void:
 	if reloading or ammo == magazine_size or reserve_ammo <= 0:
 		return
 	reloading = true
+	if is_instance_valid(first_person_weapon) and not third_person:
+		if weapon_reload_tween and weapon_reload_tween.is_running():
+			weapon_reload_tween.kill()
+		weapon_reload_tween = create_tween()
+		weapon_reload_tween.tween_property(first_person_weapon, "position", weapon_rest_position + Vector3(0.0, -0.14, 0.12), 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		weapon_reload_tween.tween_interval(0.92)
+		weapon_reload_tween.tween_property(first_person_weapon, "position", weapon_rest_position, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await get_tree().create_timer(1.65, false).timeout
 	if not is_inside_tree():
 		return
