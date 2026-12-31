@@ -177,6 +177,7 @@ func _build_player() -> void:
 	player.hit_confirmed.connect(_on_hit_confirmed)
 	player.headshot_confirmed.connect(_on_headshot_confirmed)
 	player.shot_fired.connect(_on_shot_fired)
+	player.empty_triggered.connect(_on_empty_triggered)
 	player.damage_taken.connect(_on_player_damaged)
 	player.player_defeated.connect(_show_game_over_screen)
 
@@ -980,6 +981,14 @@ func _on_reload_state_changed(is_reloading: bool) -> void:
 		ammo_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.28))
 	else:
 		_refresh_ammo_hud()
+
+func _on_empty_triggered() -> void:
+	if is_instance_valid(status_label):
+		status_label.text = "SEM MUNIÇÃO // PROCURE SUPRIMENTOS"
+	if is_instance_valid(ammo_label):
+		ammo_label.text = "SEM MUNIÇÃO"
+		ammo_label.add_theme_color_override("font_color", Color(1.0, 0.18, 0.12))
+
 
 func _on_shot_fired() -> void:
 	shots_fired += 1
