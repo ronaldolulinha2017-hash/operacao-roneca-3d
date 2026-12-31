@@ -506,12 +506,14 @@ func _build_medkits() -> void:
 		pickup.body_entered.connect(_on_medkit_body_entered.bind(pickup))
 
 func _on_medkit_body_entered(body: Node3D, pickup: Area3D) -> void:
-	if body != player or not is_instance_valid(pickup) or player.health >= player.max_health:
+	if body != player or not is_instance_valid(pickup):
 		return
-	player.restore_health(35)
+	var restored := player.restore_health(35)
+	if restored <= 0:
+		return
 	pickup.queue_free()
 	if is_instance_valid(status_label):
-		status_label.text = "KIT MÉDICO COLETADO: +35 VIDA"
+		status_label.text = "KIT MÉDICO COLETADO: +%d VIDA" % restored
 
 func _build_extraction() -> void:
 	# Baliza luminosa e zona de extração ativada somente após limpar o pátio.
