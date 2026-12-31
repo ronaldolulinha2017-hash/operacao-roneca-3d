@@ -21,6 +21,8 @@ var is_aiming := false
 var third_person := false
 var reloading := false
 var fire_cooldown := 0.0
+var muzzle_flash_time := 0.0
+var muzzle_flash: MeshInstance3D
 var pitch := 0.0
 var mobile_move := Vector2.ZERO
 var camera_pivot: Node3D
@@ -136,6 +138,16 @@ func _build_first_person_weapon() -> void:
 	var foregrip := BoxMesh.new()
 	foregrip.size = Vector3(0.1, 0.14, 0.16)
 	_piece(first_person_weapon, foregrip, Vector3(0, -0.12, -0.2), grip, "Foregrip")
+	var flash_mesh := SphereMesh.new()
+	flash_mesh.radius = 0.075
+	flash_mesh.height = 0.15
+	muzzle_flash = MeshInstance3D.new()
+	muzzle_flash.name = "Muzzle_Flash"
+	muzzle_flash.mesh = flash_mesh
+	muzzle_flash.material_override = _mat(Color(1.0, 0.72, 0.22), 0.0)
+	muzzle_flash.position = Vector3(0, 0.01, -0.72)
+	muzzle_flash.visible = false
+	first_person_weapon.add_child(muzzle_flash)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -159,6 +171,9 @@ func set_mobile_move(value: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
+	muzzle_flash_time = maxf(0.0, muzzle_flash_time - delta)
+	if is_instance_valid(muzzle_flash):
+		muzzle_flash.visible = muzzle_flash_time > 0.0 and not third_person
 	var keyboard := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
@@ -211,6 +226,7 @@ func fire_weapon() -> void:
 	fire_cooldown = 0.105
 	ammo_changed.emit(ammo)
 	_play_weapon_recoil()
+	muzzle_flash_time = 0.055
 	var from := camera.global_position
 	var to := from + (-camera.global_transform.basis.z * 100.0)
 	var query := PhysicsRayQueryParameters3D.create(from, to)
