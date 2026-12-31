@@ -313,9 +313,8 @@ func _process(delta: float) -> void:
 	if mission_phase == 1 and is_instance_valid(objective_label):
 		var to_extraction := Vector2(-player.global_position.x, -18.5 - player.global_position.z)
 		var extraction_distance := to_extraction.length()
-		var forward := Vector2(-player.global_transform.basis.z.x, -player.global_transform.basis.z.z).normalized()
-		var relative_angle := rad_to_deg(forward.angle_to(to_extraction.normalized())) if extraction_distance > 0.1 else 0.0
-		var direction_hint := "FRENTE" if absf(relative_angle) < 35.0 else ("DIREITA" if relative_angle > 0.0 and absf(relative_angle) < 145.0 else ("ESQUERDA" if relative_angle < 0.0 and absf(relative_angle) < 145.0 else "ATRÁS"))
+		var local_target := player.global_transform.basis.inverse() * Vector3(to_extraction.x, 0.0, to_extraction.y)
+		var direction_hint := "FRENTE" if local_target.z < -absf(local_target.x) * 0.70 else ("ATRÁS" if local_target.z > absf(local_target.x) * 0.70 else ("DIREITA" if local_target.x > 0.0 else "ESQUERDA"))
 		objective_label.text = "EXTRAÇÃO: %.0f m // %s" % [extraction_distance, direction_hint]
 	if mission_phase == 2:
 		second_wave_timer = maxf(0.0, second_wave_timer - delta)
