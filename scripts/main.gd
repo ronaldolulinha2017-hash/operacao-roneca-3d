@@ -277,6 +277,21 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 	antenna_tip.material_override = dark
 	antenna_tip.name = "Radio_Antenna"
 	root.add_child(antenna_tip)
+	var radio_led := MeshInstance3D.new()
+	var radio_led_mesh := SphereMesh.new()
+	radio_led_mesh.radius = 0.025
+	radio_led_mesh.height = 0.05
+	radio_led.mesh = radio_led_mesh
+	radio_led.position = Vector3(-0.30, 1.48, 0.285)
+	var radio_led_material := StandardMaterial3D.new()
+	radio_led_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	radio_led_material.albedo_color = Color(0.12, 0.75, 0.28)
+	radio_led_material.emission_enabled = true
+	radio_led_material.emission = Color(0.08, 0.8, 0.2)
+	radio_led_material.emission_energy_multiplier = 1.2
+	radio_led.material_override = radio_led_material
+	radio_led.name = "Radio_LED"
+	root.add_child(radio_led)
 	_add_box(root, Vector3(0.47, 1.34, 0.0), Vector3(0.045, 0.20, 0.20), Color(0.12, 0.15, 0.11), false)
 	_add_box(root, Vector3(0.0, 0.82, 0.20), Vector3(0.62, 0.12, 0.12), Color(0.065, 0.075, 0.06), false)
 	_add_box(root, Vector3(0.0, 0.82, 0.27), Vector3(0.16, 0.13, 0.045), Color(0.42, 0.36, 0.20), false)
@@ -437,6 +452,9 @@ func _process(delta: float) -> void:
 			if part.name == "Radio_Antenna":
 				var antenna_sway := sin(float(Time.get_ticks_msec()) * 0.004 + float(i)) * 0.035
 				part.rotation.z = move_toward(part.rotation.z, antenna_sway, delta * 1.8)
+			if part.name == "Radio_LED" and part.material_override is StandardMaterial3D:
+				var led_pulse := 0.45 + 0.55 * absf(sin(float(Time.get_ticks_msec()) * 0.003 + float(i) * 1.9))
+				part.material_override.emission_energy_multiplier = 0.35 + led_pulse * 1.4
 			if part.name == "Chest_Breathing":
 				var breathing_phase := float(Time.get_ticks_msec()) * 0.0022 + float(i) * 1.7
 				var breathing_amount := sin(breathing_phase) * (0.012 if ally_is_walking else 0.022)
