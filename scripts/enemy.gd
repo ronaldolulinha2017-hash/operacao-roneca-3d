@@ -17,6 +17,8 @@ var walk_phase := 0.0
 var stagger_time := 0.0
 var hit_flash_time := 0.0
 var is_defeated := false
+var strafe_direction := 1.0
+var strafe_timer := 1.2
 
 func _mat(color: Color, metal := 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -140,8 +142,19 @@ func _physics_process(delta: float) -> void:
 		if desired.length() > 0.1:
 			look_at(global_position + Vector3(desired.x, 0, desired.z), Vector3.UP)
 	elif distance > 2.2:
-		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
-		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 4.0)
+		# Hostis tentam manter distância de combate e mudam de posição em vez de ficarem imóveis.
+		strafe_timer -= delta
+		if strafe_timer <= 0.0:
+			strafe_timer = 1.0 + randf() * 1.4
+			strafe_direction *= -1.0 if randf() < 0.72 else 1.0
+		var lateral := Vector3(-flat_direction.z, 0.0, flat_direction.x) * strafe_direction
+		var movement := lateral * 0.72
+		if distance > 8.0:
+			movement += flat_direction * 0.55
+		elif distance < 5.0:
+			movement -= flat_direction * 0.8
+		velocity.x = move_toward(velocity.x, movement.x * move_speed, move_speed * delta * 3.0)
+		velocity.z = move_toward(velocity.z, movement.z * move_speed, move_speed * delta * 3.0)
 		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
 		if attack_timer <= 0.0:
 			attack_timer = 1.65
