@@ -596,6 +596,25 @@ func _build_touch_controls(layer: CanvasLayer) -> void:
 	_make_touch_button(layer, "MIRAR", Vector2(1, 1), Vector2(-282, -104), Vector2(112, 58), _on_aim_pressed)
 	_make_touch_button(layer, "RECARREGAR", Vector2(1, 1), Vector2(-282, -38), Vector2(112, 54), _on_reload_pressed)
 	_make_touch_button(layer, "CÂMERA", Vector2(1, 1), Vector2(-148, -194), Vector2(126, 58), _on_camera_pressed)
+	_make_sprint_button(layer)
+
+func _make_sprint_button(layer: CanvasLayer) -> void:
+	var button := Button.new()
+	button.text = "CORRER"
+	button.anchor_left = 1.0
+	button.anchor_top = 1.0
+	button.anchor_right = 1.0
+	button.anchor_bottom = 1.0
+	button.offset_left = -148
+	button.offset_top = -265
+	button.offset_right = -22
+	button.offset_bottom = -210
+	button.add_theme_font_size_override("font_size", 17)
+	button.focus_mode = Control.FOCUS_NONE
+	button.modulate = Color(1.0, 0.88, 0.68, 0.9)
+	layer.add_child(button)
+	button.button_down.connect(player.set_mobile_sprint.bind(true))
+	button.button_up.connect(player.set_mobile_sprint.bind(false))
 
 func _make_hold_button(layer: CanvasLayer, caption: String, anchor: Vector2, offset: Vector2, button_size: Vector2, direction: String) -> void:
 	var button := Button.new()
