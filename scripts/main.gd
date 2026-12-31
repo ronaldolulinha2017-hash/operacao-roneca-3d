@@ -13,6 +13,7 @@ var ammo_label: Label
 var eliminations_label: Label
 var accuracy_label: Label
 var mission_timer_label: Label
+var damage_taken_label: Label
 var total_eliminations := 0
 var total_damage_taken := 0
 var shots_fired := 0
@@ -722,7 +723,10 @@ func _build_hud() -> void:
 	mission_timer_label = Label.new()
 	mission_timer_label.text = "TEMPO: 00:00"
 	vbox.add_child(mission_timer_label)
-	panel.custom_minimum_size = Vector2(340, 150)
+	damage_taken_label = Label.new()
+	damage_taken_label.text = "DANO SOFRIDO: 0"
+	vbox.add_child(damage_taken_label)
+	panel.custom_minimum_size = Vector2(340, 170)
 	var pause_button := Button.new()
 	pause_button.text = "PAUSAR"
 	pause_button.anchor_left = 1.0
@@ -966,6 +970,8 @@ func _on_enemy_defeated() -> void:
 
 func _on_player_damaged(amount: int) -> void:
 	total_damage_taken += mini(maxi(0, amount), player.health + maxi(0, amount))
+	if is_instance_valid(damage_taken_label):
+		damage_taken_label.text = "DANO SOFRIDO: %d" % total_damage_taken
 	damage_flash_timer = 0.32
 	if is_instance_valid(damage_overlay):
 		damage_overlay.color = Color(0.85, 0.025, 0.015, 0.34)
