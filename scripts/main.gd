@@ -290,8 +290,12 @@ func _process(delta: float) -> void:
 		else:
 			health_label.add_theme_color_override("font_color", Color(0.9, 0.95, 0.86))
 	if mission_phase == 1 and is_instance_valid(objective_label):
-		var extraction_distance := Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(0.0, -18.5))
-		objective_label.text = "OBJETIVO: ALCANCE A EXTRAÇÃO // %.0f m" % extraction_distance
+		var to_extraction := Vector2(-player.global_position.x, -18.5 - player.global_position.z)
+		var extraction_distance := to_extraction.length()
+		var forward := Vector2(-player.global_transform.basis.z.x, -player.global_transform.basis.z.z).normalized()
+		var relative_angle := rad_to_deg(forward.angle_to(to_extraction.normalized())) if extraction_distance > 0.1 else 0.0
+		var direction_hint := "FRENTE" if absf(relative_angle) < 35.0 else ("DIREITA" if relative_angle > 0.0 and absf(relative_angle) < 145.0 else ("ESQUERDA" if relative_angle < 0.0 and absf(relative_angle) < 145.0 else "ATRÁS"))
+		objective_label.text = "EXTRAÇÃO: %.0f m // %s" % [extraction_distance, direction_hint]
 	if mission_phase == 2:
 		second_wave_timer = maxf(0.0, second_wave_timer - delta)
 		if second_wave_timer <= 0.0:
