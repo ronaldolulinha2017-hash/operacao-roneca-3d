@@ -11,6 +11,7 @@ var extraction_ring: MeshInstance3D
 var status_label: Label
 var ammo_label: Label
 var eliminations_label: Label
+var accuracy_label: Label
 var total_eliminations := 0
 var shots_fired := 0
 var shots_hit := 0
@@ -692,6 +693,9 @@ func _build_hud() -> void:
 	eliminations_label = Label.new()
 	eliminations_label.text = "ELIMINAÇÕES: 0"
 	vbox.add_child(eliminations_label)
+	accuracy_label = Label.new()
+	accuracy_label.text = "PRECISÃO: 0%"
+	vbox.add_child(accuracy_label)
 	var pause_button := Button.new()
 	pause_button.text = "PAUSAR"
 	pause_button.anchor_left = 1.0
@@ -891,9 +895,16 @@ func _on_ammo_changed(value: int) -> void:
 
 func _on_shot_fired() -> void:
 	shots_fired += 1
+	_update_accuracy_hud()
 
 func _on_hit_confirmed() -> void:
 	shots_hit += 1
+	_update_accuracy_hud()
+
+func _update_accuracy_hud() -> void:
+	if is_instance_valid(accuracy_label):
+		var accuracy := roundi(float(shots_hit) / float(maxi(1, shots_fired)) * 100.0)
+		accuracy_label.text = "PRECISÃO: %d%%" % accuracy
 	hit_marker_timer = 0.16
 	if is_instance_valid(crosshair_label):
 		crosshair_label.text = "×"
