@@ -24,6 +24,7 @@ var tracer_instance: MeshInstance3D
 var health_bar_root: Node3D
 var health_bar_fill: MeshInstance3D
 var health_bar_timer := 0.0
+var enemy_legs: Array[MeshInstance3D] = []
 
 func _mat(color: Color, metal := 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -76,7 +77,8 @@ func _build_soldier() -> void:
 	for side in [-1.0, 1.0]:
 		var leg := BoxMesh.new()
 		leg.size = Vector3(0.3, 0.7, 0.33)
-		_part(visual, leg, Vector3(side * 0.22, 0.46, 0), uniform_material, "Leg")
+		var leg_instance := _part(visual, leg, Vector3(side * 0.22, 0.46, 0), uniform_material, "Leg")
+		enemy_legs.append(leg_instance)
 		var boot := BoxMesh.new()
 		boot.size = Vector3(0.34, 0.17, 0.43)
 		_part(visual, boot, Vector3(side * 0.22, 0.11, -0.04), dark, "Boot")
@@ -227,11 +229,18 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.2
 	move_and_slide()
-	if Vector2(velocity.x, velocity.z).length() > 0.2:
-		walk_phase += delta * 8.5
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	if horizontal_speed > 0.2:
+		walk_phase += delta * (8.5 if horizontal_speed < 3.0 else 11.0)
 		visual.position.y = absf(sin(walk_phase)) * 0.035
+		var stride := clampf(horizontal_speed / maxf(move_speed, 0.1), 0.0, 1.0)
+		for i in range(enemy_legs.size()):
+			var phase_offset := 0.0 if i == 0 else PI
+			enemy_legs[i].rotation.x = sin(walk_phase + phase_offset) * 0.34 * stride
 	else:
 		visual.position.y = move_toward(visual.position.y, 0.0, delta * 0.1)
+		for leg_instance in enemy_legs:
+			leg_instance.rotation.x = move_toward(leg_instance.rotation.x, 0.0, delta * 2.8)
 
 func _enemy_melee_hits_target() -> bool:
 	# O golpe corpo a corpo exige proximidade real e não acerta automaticamente.
