@@ -44,6 +44,10 @@ func _part(parent: Node3D, mesh_resource: PrimitiveMesh, pos: Vector3, material:
 func _ready() -> void:
 	max_health = maxi(1, max_health)
 	health = max_health
+	# Cada hostil inicia com ritmo e direção próprios para evitar ataques sincronizados.
+	strafe_direction = -1.0 if randf() < 0.5 else 1.0
+	strafe_timer = randf_range(0.35, 1.5)
+	attack_timer = randf_range(0.4, 1.2)
 	_build_soldier()
 	_build_shot_tracer()
 	_build_health_bar()
