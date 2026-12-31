@@ -109,6 +109,14 @@ func _has_line_of_sight() -> bool:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	return hit.is_empty() or hit.collider == target
 
+func _turn_toward_direction(direction: Vector3, delta: float, turn_speed: float) -> void:
+	var flat_direction := Vector3(direction.x, 0.0, direction.z)
+	if flat_direction.length_squared() < 0.0001:
+		return
+	flat_direction = flat_direction.normalized()
+	var desired_yaw := atan2(-flat_direction.x, -flat_direction.z)
+	rotation.y = rotate_toward(rotation.y, desired_yaw, delta * turn_speed)
+
 func _physics_process(delta: float) -> void:
 	if is_defeated or not is_instance_valid(target):
 		return
@@ -160,7 +168,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = desired.x * move_speed
 		velocity.z = desired.z * move_speed
 		if desired.length() > 0.1:
-			look_at(global_position + Vector3(desired.x, 0, desired.z), Vector3.UP)
+			_turn_toward_direction(desired, delta, 4.0)
 	elif distance > 2.2:
 		# Hostis tentam manter distância de combate e mudam de posição em vez de ficarem imóveis.
 		strafe_timer -= delta
@@ -180,7 +188,7 @@ func _physics_process(delta: float) -> void:
 			movement = movement.normalized()
 		velocity.x = move_toward(velocity.x, movement.x * move_speed, move_speed * delta * 3.0)
 		velocity.z = move_toward(velocity.z, movement.z * move_speed, move_speed * delta * 3.0)
-		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+		_turn_toward_direction(flat_direction, delta, 5.0)
 		if attack_timer <= 0.0:
 			attack_timer = randf_range(1.45, 1.95)
 			_show_shot_tracer()
