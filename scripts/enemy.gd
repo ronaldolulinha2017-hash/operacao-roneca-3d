@@ -26,6 +26,8 @@ var health_bar_fill: MeshInstance3D
 var health_bar_timer := 0.0
 var enemy_legs: Array[MeshInstance3D] = []
 var enemy_arms: Array[MeshInstance3D] = []
+var enemy_rifle: MeshInstance3D
+var rifle_rest_position := Vector3(0.27, 1.05, -0.34)
 
 func _mat(color: Color, metal := 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -101,7 +103,7 @@ func _build_soldier() -> void:
 	_part(visual, pack, Vector3(0, 1.2, 0.28), dark, "Field_Pack")
 	var rifle := BoxMesh.new()
 	rifle.size = Vector3(0.11, 0.11, 0.7)
-	_part(visual, rifle, Vector3(0.27, 1.05, -0.34), dark, "Rifle")
+	enemy_rifle = _part(visual, rifle, rifle_rest_position, dark, "Rifle")
 
 func _has_line_of_sight() -> bool:
 	if not is_instance_valid(target):
@@ -215,6 +217,7 @@ func _physics_process(delta: float) -> void:
 		if attack_timer <= 0.0:
 			attack_timer = randf_range(1.45, 1.95)
 			_show_shot_tracer()
+			_animate_rifle_recoil()
 			if target.has_method("take_damage") and _enemy_shot_hits_target(distance):
 				target.take_damage(6)
 	else:
@@ -249,6 +252,13 @@ func _physics_process(delta: float) -> void:
 		var walking_pose := sin(walk_phase + arm_phase) * 0.16 * stride if horizontal_speed > 0.2 else 0.0
 		var combat_pose := -0.38 if can_see_target else walking_pose
 		enemy_arms[i].rotation.x = lerpf(enemy_arms[i].rotation.x, combat_pose, minf(1.0, delta * 8.0))
+
+func _animate_rifle_recoil() -> void:
+	if not is_instance_valid(enemy_rifle):
+		return
+	var tween := create_tween()
+	tween.tween_property(enemy_rifle, "position:z", rifle_rest_position.z + 0.09, 0.045)
+	tween.tween_property(enemy_rifle, "position:z", rifle_rest_position.z, 0.12)
 
 func _enemy_melee_hits_target() -> bool:
 	# O golpe corpo a corpo exige proximidade real e não acerta automaticamente.
