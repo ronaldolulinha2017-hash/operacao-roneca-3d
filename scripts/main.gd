@@ -445,7 +445,9 @@ func _process(delta: float) -> void:
 			var aim_point := nearest_enemy.global_position + Vector3(0, 1.15, 0)
 			var aim_direction := aim_point - (ally.global_position + Vector3(0, 1.25, 0))
 			if aim_direction.length() > 0.1:
-				ally.look_at(ally.global_position + Vector3(aim_direction.x, 0.0, aim_direction.z), Vector3.UP)
+				var flat_aim := Vector3(aim_direction.x, 0.0, aim_direction.z).normalized()
+				var desired_yaw := atan2(-flat_aim.x, -flat_aim.z)
+				ally.rotation.y = rotate_toward(ally.rotation.y, desired_yaw, delta * 3.2)
 			# Eleva os braços para uma postura de cobertura quando há um alvo visível.
 			for part in ally.get_children():
 				if part is MeshInstance3D and (part.name == "Arm_Left" or part.name == "Arm_Right"):
