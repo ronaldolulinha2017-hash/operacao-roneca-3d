@@ -197,7 +197,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = flat_direction.x * move_speed * 0.25
 		velocity.z = flat_direction.z * move_speed * 0.25
-		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
+		# Mesmo no alcance corpo a corpo, o inimigo acompanha Rafael com rotação gradual.
+		_turn_toward_direction(flat_direction, delta, 7.0)
 		if attack_timer <= 0.0:
 			attack_timer = randf_range(1.05, 1.4)
 			if target.has_method("take_damage") and _enemy_melee_hits_target():
