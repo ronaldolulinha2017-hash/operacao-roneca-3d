@@ -28,6 +28,8 @@ var camera: Camera3D
 var soldier_visual: Node3D
 var first_person_weapon: Node3D
 var walk_phase := 0.0
+var weapon_rest_position := Vector3.ZERO
+var weapon_recoil_tween: Tween
 
 func _ready() -> void:
 	health = max_health
@@ -109,6 +111,7 @@ func _build_body() -> void:
 func _build_first_person_weapon() -> void:
 	first_person_weapon = Node3D.new()
 	first_person_weapon.position = Vector3(0.28, -0.25, -0.52)
+	weapon_rest_position = first_person_weapon.position
 	camera.add_child(first_person_weapon)
 	var gun := _mat(Color(0.07, 0.08, 0.075), 0.65)
 	var grip := _mat(Color(0.12, 0.13, 0.11))
@@ -207,6 +210,7 @@ func fire_weapon() -> void:
 	ammo -= 1
 	fire_cooldown = 0.105
 	ammo_changed.emit(ammo)
+	_play_weapon_recoil()
 	var from := camera.global_position
 	var to := from + (-camera.global_transform.basis.z * 100.0)
 	var query := PhysicsRayQueryParameters3D.create(from, to)
@@ -215,6 +219,15 @@ func fire_weapon() -> void:
 	if result and result.collider.has_method("take_damage"):
 		result.collider.take_damage(34)
 		hit_confirmed.emit()
+
+func _play_weapon_recoil() -> void:
+	if not is_instance_valid(first_person_weapon):
+		return
+	if weapon_recoil_tween and weapon_recoil_tween.is_running():
+		weapon_recoil_tween.kill()
+	weapon_recoil_tween = create_tween()
+	weapon_recoil_tween.tween_property(first_person_weapon, "position", weapon_rest_position + Vector3(0, 0, 0.12), 0.045)
+	weapon_recoil_tween.tween_property(first_person_weapon, "position", weapon_rest_position, 0.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func reload_weapon() -> void:
 	if reloading or ammo == magazine_size or reserve_ammo <= 0:
