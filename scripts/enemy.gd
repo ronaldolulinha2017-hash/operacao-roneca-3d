@@ -348,3 +348,7 @@ func take_damage(amount: int) -> void:
 		attack_timer = maxf(attack_timer, 0.55)
 		hit_flash_time = 0.14
 		velocity += -global_transform.basis.z * 1.8
+		# Reação visual curta ao impacto, com inclinação e recuperação suave do tronco.
+		var impact_tween := create_tween()
+		impact_tween.tween_property(visual, "rotation:x", -0.16, 0.055)
+		impact_tween.tween_property(visual, "rotation:x", 0.0, 0.18)
