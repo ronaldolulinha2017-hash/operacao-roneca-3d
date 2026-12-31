@@ -235,6 +235,11 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 	root.add_child(helmet)
 	_add_box(root, Vector3(0, 1.2, 0.27), Vector3(0.42, 0.56, 0.2), Color(0.04, 0.055, 0.045), false)
 	_add_box(root, Vector3(0.24, 1.02, -0.34), Vector3(0.10, 0.10, 0.68), Color(0.045, 0.05, 0.045), false)
+	# Rifle visível em terceira pessoa, alinhado ao eixo frontal do soldado.
+	_add_box(root, Vector3(0.31, 1.08, -0.30), Vector3(0.18, 0.22, 0.34), Color(0.055, 0.065, 0.055), false)
+	_add_box(root, Vector3(0.31, 1.08, -0.61), Vector3(0.10, 0.12, 0.42), Color(0.035, 0.042, 0.038), false)
+	_add_box(root, Vector3(0.31, 1.20, -0.38), Vector3(0.12, 0.07, 0.18), Color(0.075, 0.085, 0.07), false)
+	_add_box(root, Vector3(0.31, 0.91, -0.22), Vector3(0.12, 0.28, 0.12), Color(0.045, 0.05, 0.043), false)
 	var patch := Label3D.new()
 	patch.text = callsign
 	patch.position = Vector3(0, 2.25, 0)
