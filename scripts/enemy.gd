@@ -165,13 +165,15 @@ func _physics_process(delta: float) -> void:
 			strafe_direction *= -1.0 if randf() < 0.72 else 1.0
 		var lateral := Vector3(-flat_direction.z, 0.0, flat_direction.x) * strafe_direction
 		var movement := lateral * 0.72
-		if health <= 25:
-			# Hostis feridos tentam recuar para sobreviver, mantendo fogo de cobertura.
+		if health <= 25 and distance < 10.0:
+			# Feridos recuam apenas quando o jogador está perto; não fogem para longe do combate.
 			movement -= flat_direction * 0.95
 		elif distance > 8.0:
 			movement += flat_direction * 0.55
 		elif distance < 5.0:
 			movement -= flat_direction * 0.8
+		if movement.length() > 1.0:
+			movement = movement.normalized()
 		velocity.x = move_toward(velocity.x, movement.x * move_speed, move_speed * delta * 3.0)
 		velocity.z = move_toward(velocity.z, movement.z * move_speed, move_speed * delta * 3.0)
 		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
