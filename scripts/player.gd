@@ -4,6 +4,7 @@ class_name RonecaPlayer
 signal health_changed(value: int)
 signal ammo_changed(value: int)
 signal hit_confirmed
+signal shot_fired
 signal damage_taken
 signal player_defeated
 
@@ -231,6 +232,7 @@ func fire_weapon() -> void:
 	ammo -= 1
 	fire_cooldown = 0.105
 	ammo_changed.emit(ammo)
+	shot_fired.emit()
 	_play_weapon_recoil()
 	muzzle_flash_time = 0.055
 	var from := camera.global_position
