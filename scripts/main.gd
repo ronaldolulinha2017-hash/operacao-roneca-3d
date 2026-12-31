@@ -766,7 +766,7 @@ func _build_hud() -> void:
 	_apply_mobile_ui_scale()
 
 func _apply_mobile_ui_scale() -> void:
-	var viewport_size := get_viewport_rect().size
+	var viewport_size := Vector2(DisplayServer.window_get_size())
 	var scale_factor := clampf(minf(viewport_size.x / 1280.0, viewport_size.y / 720.0), 0.72, 1.0)
 	for control in hud_layer.get_children():
 		if control is Button or control is PanelContainer:
