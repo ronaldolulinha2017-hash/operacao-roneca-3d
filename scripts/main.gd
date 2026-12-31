@@ -246,6 +246,17 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 	_add_box(root, Vector3(0, 1.2, 0.27), Vector3(0.42, 0.56, 0.2), Color(0.04, 0.055, 0.045), false)
 	# Detalhes de colete tático e proteção individual dos aliados.
 	_add_box(root, Vector3(0, 1.34, 0.255), Vector3(0.48, 0.30, 0.055), Color(0.12, 0.15, 0.12), false)
+	var chest_breathing := MeshInstance3D.new()
+	var chest_breathing_mesh := BoxMesh.new()
+	chest_breathing_mesh.size = Vector3(0.40, 0.27, 0.025)
+	chest_breathing.mesh = chest_breathing_mesh
+	chest_breathing.position = Vector3(0.0, 1.22, -0.224)
+	var chest_breathing_material := StandardMaterial3D.new()
+	chest_breathing_material.albedo_color = uniform_color.darkened(0.18)
+	chest_breathing_material.roughness = 0.9
+	chest_breathing.material_override = chest_breathing_material
+	chest_breathing.name = "Chest_Breathing"
+	root.add_child(chest_breathing)
 	_add_box(root, Vector3(-0.25, 1.42, 0.015), Vector3(0.20, 0.22, 0.30), uniform_color.darkened(0.12), false)
 	_add_box(root, Vector3(0.25, 1.42, 0.015), Vector3(0.20, 0.22, 0.30), uniform_color.darkened(0.12), false)
 	for pouch_x in [-0.16, 0.0, 0.16]:
@@ -425,6 +436,10 @@ func _process(delta: float) -> void:
 			if part.name == "Radio_Antenna":
 				var antenna_sway := sin(float(Time.get_ticks_msec()) * 0.004 + float(i)) * 0.035
 				part.rotation.z = move_toward(part.rotation.z, antenna_sway, delta * 1.8)
+			if part.name == "Chest_Breathing":
+				var breathing_phase := float(Time.get_ticks_msec()) * 0.0022 + float(i) * 1.7
+				var breathing_amount := sin(breathing_phase) * (0.012 if ally_is_walking else 0.022)
+				part.scale.y = 1.0 + breathing_amount
 
 		# O aliado procura o hostil vivo mais próximo e oferece fogo de cobertura.
 		var nearest_enemy: RonecaEnemy
