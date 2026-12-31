@@ -217,6 +217,37 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 	patch.modulate = Color(0.82, 0.9, 0.76)
 	root.add_child(patch)
 
+func _move_ally_with_obstacle_avoidance(ally: Node3D, destination: Vector3, delta: float) -> Vector3:
+	var current := ally.global_position
+	var offset := destination - current
+	offset.y = 0.0
+	if offset.length() < 0.08:
+		return current.move_toward(destination, delta * 3.4)
+	var direction := offset.normalized()
+	var origin := current + Vector3(0, 0.95, 0)
+	var space := get_world_3d().direct_space_state
+	var probe := PhysicsRayQueryParameters3D.create(origin, origin + direction * 1.15)
+	probe.exclude = [ally]
+	var obstacle := space.intersect_ray(probe)
+	if not obstacle.is_empty():
+		var side := Vector3(-direction.z, 0.0, direction.x)
+		var left_probe := PhysicsRayQueryParameters3D.create(origin, origin + side * 1.25)
+		left_probe.exclude = [ally]
+		var right_probe := PhysicsRayQueryParameters3D.create(origin, origin - side * 1.25)
+		right_probe.exclude = [ally]
+		var left_hit := space.intersect_ray(left_probe)
+		var right_hit := space.intersect_ray(right_probe)
+		if left_hit.is_empty() and not right_hit.is_empty():
+			direction = side
+		elif right_hit.is_empty() and not left_hit.is_empty():
+			direction = -side
+		elif left_hit.is_empty() and right_hit.is_empty():
+			direction = side if int(ally.get_instance_id()) % 2 == 0 else -side
+		else:
+			return current
+	var step := direction * minf(delta * 3.4, offset.length())
+	return current + step
+
 func _process(delta: float) -> void:
 	if hit_marker_timer > 0.0:
 		hit_marker_timer = maxf(0.0, hit_marker_timer - delta)
@@ -237,7 +268,7 @@ func _process(delta: float) -> void:
 		var destination := player.global_position + player.global_transform.basis * ally_offsets[i]
 		destination.y = 0.1
 		var previous_position := ally.global_position
-		ally.global_position = ally.global_position.move_toward(destination, delta * 3.4)
+		ally.global_position = _move_ally_with_obstacle_avoidance(ally, destination, delta)
 		var travel := ally.global_position - previous_position
 		if Vector2(travel.x, travel.z).length() > 0.015:
 			ally_walk_phases[i] += delta * 9.0
