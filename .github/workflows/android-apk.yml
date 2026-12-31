@@ -43,7 +43,7 @@ jobs:
           godot --version
 
       - name: Install project Android build template
-        run: godot --headless --editor --path . --install-android-build-template
+        run: timeout 120s godot --headless --editor --path . --install-android-build-template --quit
 
       - name: Configure Android debug signing
         run: |
