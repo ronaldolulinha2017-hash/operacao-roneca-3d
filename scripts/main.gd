@@ -256,6 +256,15 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 	# Rádio portátil, antena e identificação de equipe no equipamento traseiro/lateral.
 	_add_box(root, Vector3(-0.30, 1.43, 0.22), Vector3(0.16, 0.28, 0.12), Color(0.055, 0.065, 0.055), false)
 	_add_box(root, Vector3(-0.30, 1.62, 0.22), Vector3(0.035, 0.20, 0.035), Color(0.12, 0.14, 0.12), false)
+	var antenna_tip := MeshInstance3D.new()
+	var antenna_mesh := CapsuleMesh.new()
+	antenna_mesh.radius = 0.018
+	antenna_mesh.height = 0.24
+	antenna_tip.mesh = antenna_mesh
+	antenna_tip.position = Vector3(-0.30, 1.79, 0.22)
+	antenna_tip.material_override = dark
+	antenna_tip.name = "Radio_Antenna"
+	root.add_child(antenna_tip)
 	_add_box(root, Vector3(0.47, 1.34, 0.0), Vector3(0.045, 0.20, 0.20), Color(0.12, 0.15, 0.11), false)
 	_add_box(root, Vector3(0.0, 0.82, 0.20), Vector3(0.62, 0.12, 0.12), Color(0.065, 0.075, 0.06), false)
 	_add_box(root, Vector3(0.0, 0.82, 0.27), Vector3(0.16, 0.13, 0.045), Color(0.42, 0.36, 0.20), false)
@@ -413,6 +422,9 @@ func _process(delta: float) -> void:
 				var arm_phase := ally_walk_phases[i] + (PI if part.name == "Arm_Right" else 0.0)
 				var arm_target := sin(arm_phase) * 0.10 if ally_is_walking else 0.0
 				part.rotation.x = move_toward(part.rotation.x, arm_target, delta * 1.8)
+			if part.name == "Radio_Antenna":
+				var antenna_sway := sin(float(Time.get_ticks_msec()) * 0.004 + float(i)) * 0.035
+				part.rotation.z = move_toward(part.rotation.z, antenna_sway, delta * 1.8)
 
 		# O aliado procura o hostil vivo mais próximo e oferece fogo de cobertura.
 		var nearest_enemy: RonecaEnemy
