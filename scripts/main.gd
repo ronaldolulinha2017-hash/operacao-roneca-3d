@@ -28,6 +28,7 @@ func _ready() -> void:
 	_build_player()
 	_build_allies()
 	_build_enemies()
+	_build_ammo_pickups()
 	_build_extraction()
 	_build_hud()
 
@@ -335,6 +336,53 @@ func _build_enemies() -> void:
 		enemy.defeated.connect(_on_enemy_defeated)
 		enemy_container.add_child(enemy)
 
+
+func _build_ammo_pickups() -> void:
+	# Caixas de munição opcionais espalhadas pela área de combate.
+	for data in [
+		{"position": Vector3(-5.5, 0.0, 7.0), "amount": 60},
+		{"position": Vector3(5.5, 0.0, -1.0), "amount": 60}
+	]:
+		var pickup := Area3D.new()
+		pickup.name = "Ammo_Crate"
+		pickup.position = data["position"]
+		pickup.collision_layer = 0
+		pickup.collision_mask = 1
+		var crate := MeshInstance3D.new()
+		var crate_mesh := BoxMesh.new()
+		crate_mesh.size = Vector3(0.9, 0.65, 0.65)
+		crate.mesh = crate_mesh
+		var crate_material := StandardMaterial3D.new()
+		crate_material.albedo_color = Color(0.24, 0.29, 0.18)
+		crate_material.metallic = 0.28
+		crate_material.roughness = 0.72
+		crate.material_override = crate_material
+		pickup.add_child(crate)
+		var marking := MeshInstance3D.new()
+		var marking_mesh := BoxMesh.new()
+		marking_mesh.size = Vector3(0.48, 0.08, 0.08)
+		marking.mesh = marking_mesh
+		marking.position = Vector3(0, 0.02, -0.34)
+		var marking_material := StandardMaterial3D.new()
+		marking_material.albedo_color = Color(0.9, 0.72, 0.18)
+		marking.material_override = marking_material
+		pickup.add_child(marking)
+		var collision := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = 1.25
+		collision.shape = sphere
+		collision.position.y = 0.35
+		pickup.add_child(collision)
+		add_child(pickup)
+		pickup.body_entered.connect(_on_ammo_pickup_body_entered.bind(pickup, int(data["amount"])))
+
+func _on_ammo_pickup_body_entered(body: Node3D, pickup: Area3D, amount: int) -> void:
+	if body != player or not is_instance_valid(pickup):
+		return
+	player.add_reserve_ammo(amount)
+	pickup.queue_free()
+	if is_instance_valid(status_label):
+		status_label.text = "SUPRIMENTO COLETADO: +%d MUNIÇÕES" % amount
 
 func _build_extraction() -> void:
 	# Baliza luminosa e zona de extração ativada somente após limpar o pátio.
