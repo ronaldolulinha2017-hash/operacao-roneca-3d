@@ -246,6 +246,10 @@ func _play_weapon_recoil() -> void:
 	weapon_recoil_tween.tween_property(first_person_weapon, "position", weapon_rest_position + Vector3(0, 0, 0.12), 0.045)
 	weapon_recoil_tween.tween_property(first_person_weapon, "position", weapon_rest_position, 0.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
+func add_reserve_ammo(amount: int) -> void:
+	reserve_ammo = mini(240, reserve_ammo + maxi(0, amount))
+	ammo_changed.emit(ammo)
+
 func reload_weapon() -> void:
 	if reloading or ammo == magazine_size or reserve_ammo <= 0:
 		return
