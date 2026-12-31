@@ -310,11 +310,13 @@ func _play_weapon_recoil() -> void:
 	weapon_recoil_tween.tween_property(first_person_weapon, "position", weapon_rest_position + Vector3(0, 0, 0.12), 0.045)
 	weapon_recoil_tween.tween_property(first_person_weapon, "position", weapon_rest_position, 0.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-func restore_health(amount: int) -> void:
+func restore_health(amount: int) -> int:
 	var previous_health := health
 	health = mini(max_health, health + maxi(0, amount))
-	if health != previous_health:
+	var restored := health - previous_health
+	if restored > 0:
 		health_changed.emit(health)
+	return restored
 
 func add_reserve_ammo(amount: int) -> int:
 	var previous_reserve := reserve_ammo
