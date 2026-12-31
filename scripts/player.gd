@@ -201,7 +201,8 @@ func _physics_process(delta: float) -> void:
 	)
 	var input := (keyboard + mobile_move).limit_length(1.0)
 	var direction := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
-	is_sprinting = (Input.is_key_pressed(KEY_SHIFT) or mobile_sprint) and input.length() > 0.1
+	# Mirar e correr são estados exclusivos: prioriza precisão ao manter a mira.
+	is_sprinting = (Input.is_key_pressed(KEY_SHIFT) or mobile_sprint) and input.length() > 0.1 and not is_aiming
 	if is_instance_valid(camera):
 		var target_fov := 82.0 if is_sprinting else (52.0 if is_aiming else 75.0)
 		camera.fov = lerpf(camera.fov, target_fov, minf(1.0, delta * 8.0))
