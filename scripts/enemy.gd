@@ -182,7 +182,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, movement.z * move_speed, move_speed * delta * 3.0)
 		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
 		if attack_timer <= 0.0:
-			attack_timer = 1.65
+			attack_timer = randf_range(1.45, 1.95)
 			_show_shot_tracer()
 			if target.has_method("take_damage") and _enemy_shot_hits_target(distance):
 				target.take_damage(6)
@@ -191,7 +191,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = flat_direction.z * move_speed * 0.25
 		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
 		if attack_timer <= 0.0:
-			attack_timer = 1.2
+			attack_timer = randf_range(1.05, 1.4)
 			if target.has_method("take_damage") and _enemy_melee_hits_target():
 				target.take_damage(9)
 	if not is_on_floor():
