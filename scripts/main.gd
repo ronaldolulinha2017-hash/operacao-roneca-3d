@@ -29,6 +29,7 @@ func _ready() -> void:
 	_build_allies()
 	_build_enemies()
 	_build_ammo_pickups()
+	_build_medkits()
 	_build_extraction()
 	_build_hud()
 
@@ -383,6 +384,56 @@ func _on_ammo_pickup_body_entered(body: Node3D, pickup: Area3D, amount: int) -> 
 	pickup.queue_free()
 	if is_instance_valid(status_label):
 		status_label.text = "SUPRIMENTO COLETADO: +%d MUNIÇÕES" % amount
+
+func _build_medkits() -> void:
+	# Kits médicos permitem recuperar vida durante o combate.
+	for position in [Vector3(-11.0, 0.45, 4.0), Vector3(11.0, 0.45, -6.0)]:
+		var pickup := Area3D.new()
+		pickup.name = "Medical_Kit"
+		pickup.position = position
+		pickup.collision_layer = 0
+		pickup.collision_mask = 1
+		var case_mesh := MeshInstance3D.new()
+		var case_box := BoxMesh.new()
+		case_box.size = Vector3(0.72, 0.42, 0.58)
+		case_mesh.mesh = case_box
+		var case_material := StandardMaterial3D.new()
+		case_material.albedo_color = Color(0.72, 0.76, 0.68)
+		case_material.roughness = 0.62
+		case_mesh.material_override = case_material
+		pickup.add_child(case_mesh)
+		var cross_vertical := MeshInstance3D.new()
+		var vertical_mesh := BoxMesh.new()
+		vertical_mesh.size = Vector3(0.13, 0.035, 0.32)
+		cross_vertical.mesh = vertical_mesh
+		cross_vertical.position.y = 0.23
+		var cross_material := StandardMaterial3D.new()
+		cross_material.albedo_color = Color(0.78, 0.08, 0.06)
+		cross_vertical.material_override = cross_material
+		pickup.add_child(cross_vertical)
+		var cross_horizontal := MeshInstance3D.new()
+		var horizontal_mesh := BoxMesh.new()
+		horizontal_mesh.size = Vector3(0.32, 0.035, 0.13)
+		cross_horizontal.mesh = horizontal_mesh
+		cross_horizontal.position.y = 0.23
+		cross_horizontal.material_override = cross_material
+		pickup.add_child(cross_horizontal)
+		var collision := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = 1.25
+		collision.shape = sphere
+		collision.position.y = 0.35
+		pickup.add_child(collision)
+		add_child(pickup)
+		pickup.body_entered.connect(_on_medkit_body_entered.bind(pickup))
+
+func _on_medkit_body_entered(body: Node3D, pickup: Area3D) -> void:
+	if body != player or not is_instance_valid(pickup) or player.health >= player.max_health:
+		return
+	player.restore_health(35)
+	pickup.queue_free()
+	if is_instance_valid(status_label):
+		status_label.text = "KIT MÉDICO COLETADO: +35 VIDA"
 
 func _build_extraction() -> void:
 	# Baliza luminosa e zona de extração ativada somente após limpar o pátio.
