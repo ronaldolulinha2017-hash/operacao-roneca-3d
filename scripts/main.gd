@@ -19,6 +19,7 @@ var hit_marker_timer := 0.0
 var damage_flash_timer := 0.0
 var damage_overlay: ColorRect
 var victory_overlay: ColorRect
+var defeat_overlay: ColorRect
 var pause_overlay: ColorRect
 var hud_layer: CanvasLayer
 var enemy_container: Node3D
@@ -165,6 +166,7 @@ func _build_player() -> void:
 	player.ammo_changed.connect(_on_ammo_changed)
 	player.hit_confirmed.connect(_on_hit_confirmed)
 	player.damage_taken.connect(_on_player_damaged)
+	player.player_defeated.connect(_show_game_over_screen)
 
 
 func _build_allies() -> void:
@@ -542,6 +544,47 @@ func _complete_campaign_mission() -> void:
 	objective_label.text = "MISSÃO 01 CONCLUÍDA // CAMPANHA DESBLOQUEADA"
 	status_label.text = "ZONA SEGURA // ESQUADRÃO RONECA PRONTO PARA A PRÓXIMA OPERAÇÃO"
 	_show_mission_complete_screen()
+
+func _show_game_over_screen() -> void:
+	if is_instance_valid(defeat_overlay) or mission_phase == 3:
+		return
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	defeat_overlay = ColorRect.new()
+	defeat_overlay.name = "Mission_Failed_Overlay"
+	defeat_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	defeat_overlay.color = Color(0.035, 0.008, 0.008, 0.9)
+	defeat_overlay.anchor_right = 1.0
+	defeat_overlay.anchor_bottom = 1.0
+	hud_layer.add_child(defeat_overlay)
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -180
+	panel.offset_top = -105
+	panel.offset_right = 180
+	panel.offset_bottom = 105
+	defeat_overlay.add_child(panel)
+	var content := VBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(content)
+	var heading := Label.new()
+	heading.text = "MISSÃO FALHOU"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 26)
+	heading.add_theme_color_override("font_color", Color(1.0, 0.22, 0.16))
+	content.add_child(heading)
+	var details := Label.new()
+	details.text = "CAPITÃO RAFAEL FORA DE COMBATE"
+	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(details)
+	var retry := Button.new()
+	retry.text = "TENTAR NOVAMENTE"
+	retry.custom_minimum_size = Vector2(0, 48)
+	retry.pressed.connect(_restart_mission)
+	content.add_child(retry)
 
 func _show_mission_complete_screen() -> void:
 	if is_instance_valid(victory_overlay):
