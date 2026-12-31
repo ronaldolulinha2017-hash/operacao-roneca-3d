@@ -186,6 +186,9 @@ func _physics_process(delta: float) -> void:
 	muzzle_flash_time = maxf(0.0, muzzle_flash_time - delta)
 	if is_instance_valid(muzzle_flash):
 		muzzle_flash.visible = muzzle_flash_time > 0.0 and not third_person
+	if is_instance_valid(camera):
+		var target_fov := 52.0 if is_aiming else 75.0
+		camera.fov = lerpf(camera.fov, target_fov, minf(1.0, delta * 12.0))
 	var keyboard := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
@@ -231,7 +234,6 @@ func _set_camera_mode() -> void:
 	else:
 		camera.position = Vector3.ZERO
 		camera.rotation = Vector3.ZERO
-	camera.fov = 52.0 if is_aiming else 75.0
 
 func toggle_camera() -> void:
 	third_person = !third_person
@@ -239,7 +241,6 @@ func toggle_camera() -> void:
 
 func toggle_aim() -> void:
 	is_aiming = !is_aiming
-	camera.fov = 52.0 if is_aiming else 75.0
 
 func fire_weapon() -> void:
 	if reloading or fire_cooldown > 0.0:
