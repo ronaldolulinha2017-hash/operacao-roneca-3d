@@ -411,8 +411,10 @@ func _process(delta: float) -> void:
 				ally.look_at(ally.global_position + Vector3(aim_direction.x, 0.0, aim_direction.z), Vector3.UP)
 			ally_fire_timers[i] = maxf(0.0, ally_fire_timers[i] - delta)
 			if ally_fire_timers[i] <= 0.0:
-				# Cada integrante controla sua própria cadência de cobertura.
-				ally_fire_timers[i] = randf_range(1.15, 1.65) + float(i) * 0.06
+				# A cobertura acelera contra ameaças próximas e varia por integrante.
+				var target_distance := ally.global_position.distance_to(nearest_enemy.global_position)
+				var distance_cadence := lerpf(1.12, 1.72, clampf(target_distance / 26.0, 0.0, 1.0))
+				ally_fire_timers[i] = maxf(0.85, distance_cadence + randf_range(-0.13, 0.13) + float(i) * 0.045)
 				var muzzle_position := ally.global_position + Vector3(0, 1.25, 0) - ally.global_transform.basis.z * 0.62
 				_show_ally_tracer(muzzle_position, aim_point)
 				nearest_enemy.take_damage(randi_range(7, 9))
