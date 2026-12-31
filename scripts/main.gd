@@ -10,6 +10,8 @@ var status_label: Label
 var ammo_label: Label
 var health_label: Label
 var objective_label: Label
+var crosshair_label: Label
+var hit_marker_timer := 0.0
 var enemy_container: Node3D
 var ally_nodes: Array[Node3D] = []
 var ally_fire_timers: Array[float] = []
@@ -216,6 +218,10 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 	root.add_child(patch)
 
 func _process(delta: float) -> void:
+	if hit_marker_timer > 0.0:
+		hit_marker_timer = maxf(0.0, hit_marker_timer - delta)
+		if is_instance_valid(crosshair_label) and hit_marker_timer == 0.0:
+			crosshair_label.text = "+"
 	if not is_instance_valid(player):
 		return
 	if mission_phase == 2:
@@ -395,6 +401,24 @@ func _build_hud() -> void:
 	status_label.text = "Arraste o lado direito para olhar"
 	status_label.position = Vector2(20, 155)
 	layer.add_child(status_label)
+	crosshair_label = Label.new()
+	crosshair_label.text = "+"
+	crosshair_label.anchor_left = 0.5
+	crosshair_label.anchor_top = 0.5
+	crosshair_label.anchor_right = 0.5
+	crosshair_label.anchor_bottom = 0.5
+	crosshair_label.offset_left = -14
+	crosshair_label.offset_top = -24
+	crosshair_label.offset_right = 14
+	crosshair_label.offset_bottom = 24
+	crosshair_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	crosshair_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	crosshair_label.add_theme_font_size_override("font_size", 32)
+	crosshair_label.add_theme_color_override("font_color", Color(0.92, 0.96, 0.84, 0.92))
+	crosshair_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	crosshair_label.add_theme_constant_override("shadow_offset_x", 2)
+	crosshair_label.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(crosshair_label)
 	_build_touch_controls(layer)
 
 func _make_touch_button(layer: CanvasLayer, text_value: String, anchor: Vector2, offset: Vector2, button_size: Vector2, callback: Callable) -> Button:
@@ -478,6 +502,9 @@ func _on_ammo_changed(value: int) -> void:
 		ammo_label.text = "MUNIÇÃO: %d / %d" % [value, player.reserve_ammo]
 
 func _on_hit_confirmed() -> void:
+	hit_marker_timer = 0.16
+	if is_instance_valid(crosshair_label):
+		crosshair_label.text = "×"
 	if is_instance_valid(status_label):
 		status_label.text = "ALVO ATINGIDO"
 
