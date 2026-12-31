@@ -588,6 +588,15 @@ func _show_mission_complete_screen() -> void:
 	footer.text = "ESQUADRÃO RONECA // OPERAÇÃO CONCLUÍDA"
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(footer)
+	var replay_button := Button.new()
+	replay_button.text = "JOGAR NOVAMENTE"
+	replay_button.custom_minimum_size = Vector2(0, 46)
+	replay_button.pressed.connect(_restart_mission)
+	content.add_child(replay_button)
+
+func _restart_mission() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
