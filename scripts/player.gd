@@ -36,6 +36,7 @@ var soldier_visual: Node3D
 var first_person_weapon: Node3D
 var walk_phase := 0.0
 var weapon_rest_position := Vector3.ZERO
+var camera_rest_position := Vector3.ZERO
 var weapon_recoil_tween: Tween
 var weapon_reload_tween: Tween
 var magazine_reload_tween: Tween
@@ -211,6 +212,12 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -0.2
 	move_and_slide()
 	_adjust_third_person_camera()
+	if is_instance_valid(camera) and not third_person:
+		var bob_amount := 0.035 if is_sprinting else 0.018
+		if is_aiming:
+			bob_amount *= 0.28
+		var camera_bob := sin(walk_phase * 2.0) * bob_amount if input.length() > 0.1 else 0.0
+		camera.position.y = lerpf(camera.position.y, camera_rest_position.y + camera_bob, minf(1.0, delta * 10.0))
 	if input.length() > 0.1:
 		walk_phase += delta * (12.0 if is_sprinting else 8.0)
 		soldier_visual.position.y = absf(sin(walk_phase)) * 0.035
@@ -245,6 +252,7 @@ func _set_camera_mode() -> void:
 	else:
 		camera.position = Vector3.ZERO
 		camera.rotation = Vector3.ZERO
+	camera_rest_position = camera.position
 
 func toggle_camera() -> void:
 	third_person = !third_person
