@@ -12,6 +12,8 @@ var status_label: Label
 var ammo_label: Label
 var eliminations_label: Label
 var total_eliminations := 0
+var shots_fired := 0
+var shots_hit := 0
 var health_label: Label
 var objective_label: Label
 var crosshair_label: Label
@@ -165,6 +167,7 @@ func _build_player() -> void:
 	player.health_changed.connect(_on_health_changed)
 	player.ammo_changed.connect(_on_ammo_changed)
 	player.hit_confirmed.connect(_on_hit_confirmed)
+	player.shot_fired.connect(_on_shot_fired)
 	player.damage_taken.connect(_on_player_damaged)
 	player.player_defeated.connect(_show_game_over_screen)
 
@@ -641,7 +644,7 @@ func _show_mission_complete_screen() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(subtitle)
 	var result := Label.new()
-	result.text = "ELIMINAÇÕES: %d   //   VIDA: %d" % [total_eliminations, player.health]
+	result.text = "ELIMINAÇÕES: %d // VIDA: %d\nPRECISÃO: %d%% (%d/%d)" % [total_eliminations, player.health, roundi(float(shots_hit) / float(maxi(1, shots_fired)) * 100.0), shots_hit, shots_fired]
 	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(result)
 	var unlock := Label.new()
@@ -886,7 +889,11 @@ func _on_ammo_changed(value: int) -> void:
 	if is_instance_valid(ammo_label):
 		ammo_label.text = "MUNIÇÃO: %d / %d" % [value, player.reserve_ammo]
 
+func _on_shot_fired() -> void:
+	shots_fired += 1
+
 func _on_hit_confirmed() -> void:
+	shots_hit += 1
 	hit_marker_timer = 0.16
 	if is_instance_valid(crosshair_label):
 		crosshair_label.text = "×"
