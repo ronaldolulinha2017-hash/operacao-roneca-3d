@@ -968,6 +968,10 @@ func _refresh_ammo_hud() -> void:
 		ammo_color = Color(1.0, 0.24, 0.18)
 	elif current_ammo <= 10:
 		ammo_color = Color(1.0, 0.72, 0.22)
+	elif reserve <= 10:
+		ammo_color = Color(1.0, 0.24, 0.18)
+	elif reserve <= 30:
+		ammo_color = Color(1.0, 0.72, 0.22)
 	if current_ammo == 0 and reserve == 0:
 		ammo_label.text = "SEM MUNIÇÃO"
 		ammo_color = Color(1.0, 0.18, 0.12)
