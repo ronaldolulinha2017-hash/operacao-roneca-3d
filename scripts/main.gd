@@ -216,6 +216,7 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 		arm.mesh = arm_mesh
 		arm.position = Vector3(side * 0.47, 1.15, -0.02)
 		arm.material_override = uniform
+		arm.name = "Arm_Left" if side < 0 else "Arm_Right"
 		root.add_child(arm)
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
@@ -394,15 +395,21 @@ func _process(delta: float) -> void:
 		var previous_position := ally.global_position
 		ally.global_position = _move_ally_with_obstacle_avoidance(ally, destination, delta)
 		var travel := ally.global_position - previous_position
-		if Vector2(travel.x, travel.z).length() > 0.015:
+		var ally_is_walking := Vector2(travel.x, travel.z).length() > 0.015
+		if ally_is_walking:
 			ally_walk_phases[i] += delta * 9.0
-			for part in ally.get_children():
-				if part is MeshInstance3D and (part.name == "Leg_Left" or part.name == "Leg_Right"):
+		for part in ally.get_children():
+			if not part is MeshInstance3D:
+				continue
+			if part.name == "Leg_Left" or part.name == "Leg_Right":
+				if ally_is_walking:
 					part.position.y = 0.48 + sin(ally_walk_phases[i] + (0.0 if part.name == "Leg_Left" else PI)) * 0.07
-		else:
-			for part in ally.get_children():
-				if part is MeshInstance3D and (part.name == "Leg_Left" or part.name == "Leg_Right"):
-					part.position.y = move_toward(part.position.y, 0.48, delta * 0.25)
+				else:
+				part.position.y = move_toward(part.position.y, 0.48, delta * 0.25)
+			if part.name == "Arm_Left" or part.name == "Arm_Right":
+				var arm_phase := ally_walk_phases[i] + (PI if part.name == "Arm_Right" else 0.0)
+				var arm_target := sin(arm_phase) * 0.10 if ally_is_walking else 0.0
+				part.rotation.x = move_toward(part.rotation.x, arm_target, delta * 1.8)
 
 		# O aliado procura o hostil vivo mais próximo e oferece fogo de cobertura.
 		var nearest_enemy: RonecaEnemy
