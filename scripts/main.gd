@@ -289,6 +289,9 @@ func _process(delta: float) -> void:
 			health_label.text = "VIDA CRÍTICA: %d" % player.health
 		else:
 			health_label.add_theme_color_override("font_color", Color(0.9, 0.95, 0.86))
+	if mission_phase == 1 and is_instance_valid(objective_label):
+		var extraction_distance := Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(0.0, -18.5))
+		objective_label.text = "OBJETIVO: ALCANCE A EXTRAÇÃO // %.0f m" % extraction_distance
 	if mission_phase == 2:
 		second_wave_timer = maxf(0.0, second_wave_timer - delta)
 		if second_wave_timer <= 0.0:
