@@ -443,6 +443,10 @@ func _process(delta: float) -> void:
 			var aim_direction := aim_point - (ally.global_position + Vector3(0, 1.25, 0))
 			if aim_direction.length() > 0.1:
 				ally.look_at(ally.global_position + Vector3(aim_direction.x, 0.0, aim_direction.z), Vector3.UP)
+			# Eleva os braços para uma postura de cobertura quando há um alvo visível.
+			for part in ally.get_children():
+				if part is MeshInstance3D and (part.name == "Arm_Left" or part.name == "Arm_Right"):
+					part.rotation.x = move_toward(part.rotation.x, -0.28, delta * 2.4)
 			ally_fire_timers[i] = maxf(0.0, ally_fire_timers[i] - delta)
 			if ally_fire_timers[i] <= 0.0:
 				# A cobertura acelera contra ameaças próximas e varia por integrante.
@@ -456,6 +460,9 @@ func _process(delta: float) -> void:
 					status_label.text = "ESQUADRÃO: alvo visível sob fogo"
 		else:
 			ally_fire_timers[i] = minf(ally_fire_timers[i], 0.35)
+			for part in ally.get_children():
+				if part is MeshInstance3D and (part.name == "Arm_Left" or part.name == "Arm_Right"):
+					part.rotation.x = move_toward(part.rotation.x, 0.0, delta * 2.0)
 			var to_player := player.global_position - ally.global_position
 			to_player.y = 0.0
 			if to_player.length() > 0.25:
