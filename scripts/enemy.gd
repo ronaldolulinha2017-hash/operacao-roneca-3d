@@ -232,22 +232,23 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -0.2
 	move_and_slide()
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var stride := clampf(horizontal_speed / maxf(move_speed, 0.1), 0.0, 1.0)
 	if horizontal_speed > 0.2:
 		walk_phase += delta * (8.5 if horizontal_speed < 3.0 else 11.0)
 		visual.position.y = absf(sin(walk_phase)) * 0.035
-		var stride := clampf(horizontal_speed / maxf(move_speed, 0.1), 0.0, 1.0)
 		for i in range(enemy_legs.size()):
 			var phase_offset := 0.0 if i == 0 else PI
 			enemy_legs[i].rotation.x = sin(walk_phase + phase_offset) * 0.34 * stride
-		for i in range(enemy_arms.size()):
-			var arm_phase := PI if i == 0 else 0.0
-			enemy_arms[i].rotation.x = sin(walk_phase + arm_phase) * 0.16 * stride
 	else:
 		visual.position.y = move_toward(visual.position.y, 0.0, delta * 0.1)
 		for leg_instance in enemy_legs:
 			leg_instance.rotation.x = move_toward(leg_instance.rotation.x, 0.0, delta * 2.8)
-		for arm_instance in enemy_arms:
-			arm_instance.rotation.x = move_toward(arm_instance.rotation.x, 0.0, delta * 2.8)
+	# Hostis levantam os braços para apontar o rifle quando têm linha de visão.
+	for i in range(enemy_arms.size()):
+		var arm_phase := PI if i == 0 else 0.0
+		var walking_pose := sin(walk_phase + arm_phase) * 0.16 * stride if horizontal_speed > 0.2 else 0.0
+		var combat_pose := -0.38 if can_see_target else walking_pose
+		enemy_arms[i].rotation.x = lerpf(enemy_arms[i].rotation.x, combat_pose, minf(1.0, delta * 8.0))
 
 func _enemy_melee_hits_target() -> bool:
 	# O golpe corpo a corpo exige proximidade real e não acerta automaticamente.
