@@ -35,6 +35,7 @@ var enemy_container: Node3D
 var ally_nodes: Array[Node3D] = []
 var ally_fire_timers: Array[float] = []
 var ally_walk_phases: Array[float] = []
+var ally_recoil: Array[float] = []
 var ally_offsets: Array[Vector3] = [Vector3(-2.4, 0, 2.8), Vector3(2.4, 0, 3.5), Vector3(0, 0, 5.2)]
 var move_flags := {"up": false, "down": false, "left": false, "right": false}
 
@@ -194,6 +195,7 @@ func _build_allies() -> void:
 		ally_nodes.append(ally)
 		ally_fire_timers.append(0.5 + float(i) * 0.45)
 		ally_walk_phases.append(0.0)
+		ally_recoil.append(0.0)
 
 func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> void:
 	var uniform := StandardMaterial3D.new()
@@ -390,6 +392,7 @@ func _process(delta: float) -> void:
 		var ally := ally_nodes[i]
 		if not is_instance_valid(ally):
 			continue
+		ally_recoil[i] = move_toward(ally_recoil[i], 0.0, delta * 0.9)
 		var destination := player.global_position + player.global_transform.basis * ally_offsets[i]
 		destination.y = 0.1
 		var previous_position := ally.global_position
@@ -447,7 +450,7 @@ func _process(delta: float) -> void:
 			for part in ally.get_children():
 				if part is MeshInstance3D and (part.name == "Arm_Left" or part.name == "Arm_Right"):
 					var support_pose := -0.36 if part.name == "Arm_Left" else -0.22
-					part.rotation.x = move_toward(part.rotation.x, support_pose, delta * 2.4)
+					part.rotation.x = move_toward(part.rotation.x, support_pose + ally_recoil[i], delta * 2.4)
 					var inward_angle := -0.10 if part.name == "Arm_Left" else 0.08
 					part.rotation.z = move_toward(part.rotation.z, inward_angle, delta * 2.0)
 			ally_fire_timers[i] = maxf(0.0, ally_fire_timers[i] - delta)
@@ -458,6 +461,7 @@ func _process(delta: float) -> void:
 				ally_fire_timers[i] = maxf(0.85, distance_cadence + randf_range(-0.13, 0.13) + float(i) * 0.045)
 				var muzzle_position := ally.global_position + Vector3(0, 1.25, 0) - ally.global_transform.basis.z * 0.62
 				_show_ally_tracer(muzzle_position, aim_point)
+				ally_recoil[i] = -0.13
 				nearest_enemy.take_damage(randi_range(7, 9))
 				if is_instance_valid(status_label):
 					status_label.text = "ESQUADRÃO: alvo visível sob fogo"
