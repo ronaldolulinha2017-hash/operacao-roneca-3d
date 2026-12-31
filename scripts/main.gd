@@ -243,6 +243,12 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 	for knee_x in [-0.21, 0.21]:
 		_add_box(root, Vector3(knee_x, 0.48, 0.17), Vector3(0.22, 0.18, 0.08), Color(0.075, 0.085, 0.07), false)
 	_add_box(root, Vector3(0.0, 1.54, 0.235), Vector3(0.12, 0.08, 0.035), Color(0.62, 0.67, 0.48), false)
+	# Rádio portátil, antena e identificação de equipe no equipamento traseiro/lateral.
+	_add_box(root, Vector3(-0.30, 1.43, 0.22), Vector3(0.16, 0.28, 0.12), Color(0.055, 0.065, 0.055), false)
+	_add_box(root, Vector3(-0.30, 1.62, 0.22), Vector3(0.035, 0.20, 0.035), Color(0.12, 0.14, 0.12), false)
+	_add_box(root, Vector3(0.47, 1.34, 0.0), Vector3(0.045, 0.20, 0.20), Color(0.12, 0.15, 0.11), false)
+	_add_box(root, Vector3(0.0, 0.82, 0.20), Vector3(0.62, 0.12, 0.12), Color(0.065, 0.075, 0.06), false)
+	_add_box(root, Vector3(0.0, 0.82, 0.27), Vector3(0.16, 0.13, 0.045), Color(0.42, 0.36, 0.20), false)
 	_add_box(root, Vector3(0.24, 1.02, -0.34), Vector3(0.10, 0.10, 0.68), Color(0.045, 0.05, 0.045), false)
 	# Rifle visível em terceira pessoa, alinhado ao eixo frontal do soldado.
 	_add_box(root, Vector3(0.31, 1.08, -0.30), Vector3(0.18, 0.22, 0.34), Color(0.055, 0.065, 0.055), false)
