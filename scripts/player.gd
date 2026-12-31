@@ -42,6 +42,7 @@ var weapon_reload_tween: Tween
 var magazine_reload_tween: Tween
 var weapon_magazine: MeshInstance3D
 var magazine_rest_position := Vector3.ZERO
+var shot_rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	max_health = maxi(1, max_health)
@@ -49,6 +50,7 @@ func _ready() -> void:
 	health = max_health
 	ammo = magazine_size
 	reserve_ammo = clampi(reserve_ammo, 0, 240)
+	shot_rng.randomize()
 	_build_body()
 	health_changed.emit(health)
 	ammo_changed.emit(ammo)
@@ -274,7 +276,12 @@ func fire_weapon() -> void:
 	_play_weapon_recoil()
 	muzzle_flash_time = 0.055
 	var from := camera.global_position
-	var to := from + (-camera.global_transform.basis.z * 100.0)
+	var spread := 0.0015 if is_aiming else 0.009
+	var shot_direction := -camera.global_transform.basis.z
+	shot_direction += camera.global_transform.basis.x * shot_rng.randf_range(-spread, spread)
+	shot_direction += camera.global_transform.basis.y * shot_rng.randf_range(-spread, spread)
+	shot_direction = shot_direction.normalized()
+	var to := from + shot_direction * 100.0
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [self]
 	var result := get_world_3d().direct_space_state.intersect_ray(query)
