@@ -385,6 +385,15 @@ func _process(delta: float) -> void:
 				if not candidate is RonecaEnemy or candidate.is_defeated:
 					continue
 				var ally_distance := ally.global_position.distance_to(candidate.global_position)
+				if ally_distance > 26.0:
+					continue
+				# Só seleciona alvos visíveis: o esquadrão não desperdiça fogo contra paredes.
+				var candidate_aim := candidate.global_position + Vector3(0, 1.15, 0)
+				var sight_query := PhysicsRayQueryParameters3D.create(ally.global_position + Vector3(0, 1.25, 0), candidate_aim)
+				sight_query.exclude = [ally]
+				var sight_hit := get_world_3d().direct_space_state.intersect_ray(sight_query)
+				if sight_hit.is_empty() or sight_hit.collider != candidate:
+					continue
 				var player_distance := player.global_position.distance_to(candidate.global_position)
 				# Prioriza hostis que ameaçam Rafael, sem perder de vista a posição do aliado.
 				var threat_score := player_distance * 0.65 + ally_distance * 0.35
@@ -400,13 +409,9 @@ func _process(delta: float) -> void:
 			ally_fire_timers[i] = maxf(0.0, ally_fire_timers[i] - delta)
 			if ally_fire_timers[i] <= 0.0:
 				ally_fire_timers[i] = 1.35 + float(i) * 0.12
-				var query := PhysicsRayQueryParameters3D.create(ally.global_position + Vector3(0, 1.25, 0), aim_point)
-				query.exclude = [ally]
-				var hit := get_world_3d().direct_space_state.intersect_ray(query)
-				if hit and hit.collider == nearest_enemy:
-					nearest_enemy.take_damage(8)
-					if is_instance_valid(status_label):
-						status_label.text = "ESQUADRÃO: fogo de cobertura"
+				nearest_enemy.take_damage(randi_range(7, 9))
+				if is_instance_valid(status_label):
+					status_label.text = "ESQUADRÃO: alvo visível sob fogo"
 		else:
 			ally_fire_timers[i] = minf(ally_fire_timers[i], 0.35)
 			var to_player := player.global_position - ally.global_position
