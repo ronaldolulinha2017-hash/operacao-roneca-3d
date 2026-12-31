@@ -4,6 +4,7 @@ class_name RonecaPlayer
 signal health_changed(value: int)
 signal ammo_changed(value: int)
 signal hit_confirmed
+signal headshot_confirmed
 signal shot_fired
 signal damage_taken(amount: int)
 signal player_defeated
@@ -258,8 +259,12 @@ func fire_weapon() -> void:
 	query.exclude = [self]
 	var result := get_world_3d().direct_space_state.intersect_ray(query)
 	if result and result.collider.has_method("take_damage"):
-		result.collider.take_damage(34)
+		var is_headshot := result.collider is Node3D and result.position.y >= result.collider.global_position.y + 1.62
+		var damage := 68 if is_headshot else 34
+		result.collider.take_damage(damage)
 		hit_confirmed.emit()
+		if is_headshot:
+			headshot_confirmed.emit()
 
 func _play_weapon_recoil() -> void:
 	if not is_instance_valid(first_person_weapon):
