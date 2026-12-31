@@ -969,7 +969,7 @@ func _on_enemy_defeated() -> void:
 			_complete_campaign_mission()
 
 func _on_player_damaged(amount: int) -> void:
-	total_damage_taken += mini(maxi(0, amount), player.health + maxi(0, amount))
+	total_damage_taken += maxi(0, amount)
 	if is_instance_valid(damage_taken_label):
 		damage_taken_label.text = "DANO SOFRIDO: %d" % total_damage_taken
 	damage_flash_timer = 0.32
