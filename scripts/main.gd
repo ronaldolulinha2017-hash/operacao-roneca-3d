@@ -397,6 +397,9 @@ func _process(delta: float) -> void:
 				var player_distance := player.global_position.distance_to(candidate.global_position)
 				# Prioriza hostis que ameaçam Rafael, sem perder de vista a posição do aliado.
 				var threat_score := player_distance * 0.65 + ally_distance * 0.35
+				# O esquadrão dá prioridade moderada a hostis já enfraquecidos para concluir ameaças.
+				if candidate.health <= 25:
+					threat_score -= 3.5
 				if threat_score < nearest_distance:
 					nearest_distance = threat_score
 					nearest_enemy = candidate
