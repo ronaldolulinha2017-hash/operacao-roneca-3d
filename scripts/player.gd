@@ -4,6 +4,7 @@ class_name RonecaPlayer
 signal health_changed(value: int)
 signal ammo_changed(value: int)
 signal hit_confirmed
+signal damage_taken
 
 @export var walk_speed := 5.2
 @export var sprint_speed := 8.0
@@ -262,5 +263,6 @@ func reload_weapon() -> void:
 func take_damage(amount: int) -> void:
 	health = maxi(0, health - amount)
 	health_changed.emit(health)
+	damage_taken.emit(amount)
 	if health <= 0:
 		get_tree().reload_current_scene()
