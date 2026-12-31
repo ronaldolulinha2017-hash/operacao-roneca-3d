@@ -233,6 +233,13 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 	helmet.position = Vector3(0, 2.0, 0.015)
 	helmet.material_override = dark
 	root.add_child(helmet)
+	# Faixa frontal do capacete, óculos de proteção e distintivos laterais.
+	_add_box(root, Vector3(0, 2.015, -0.205), Vector3(0.31, 0.055, 0.035), Color(0.16, 0.18, 0.15), false)
+	_add_box(root, Vector3(0, 1.88, -0.176), Vector3(0.30, 0.095, 0.045), Color(0.035, 0.045, 0.04), false)
+	_add_box(root, Vector3(-0.16, 1.88, -0.202), Vector3(0.12, 0.075, 0.025), Color(0.12, 0.18, 0.16), false)
+	_add_box(root, Vector3(0.16, 1.88, -0.202), Vector3(0.12, 0.075, 0.025), Color(0.12, 0.18, 0.16), false)
+	_add_box(root, Vector3(-0.39, 1.47, 0.0), Vector3(0.055, 0.16, 0.18), Color(0.62, 0.65, 0.48), false)
+	_add_box(root, Vector3(0.39, 1.47, 0.0), Vector3(0.055, 0.16, 0.18), Color(0.62, 0.65, 0.48), false)
 	_add_box(root, Vector3(0, 1.2, 0.27), Vector3(0.42, 0.56, 0.2), Color(0.04, 0.055, 0.045), false)
 	# Detalhes de colete tático e proteção individual dos aliados.
 	_add_box(root, Vector3(0, 1.34, 0.255), Vector3(0.48, 0.30, 0.055), Color(0.12, 0.15, 0.12), false)
