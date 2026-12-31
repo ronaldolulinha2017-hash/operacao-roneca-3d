@@ -10,7 +10,8 @@ Projeto novo e independente, sem vínculo com o projeto anterior.
 - Instalação militar ampliada com torre de observação, posto de comando, caminhão militar e posições de sacos de areia.
 - Progressão da missão: neutralizar os cinco hostis, localizar a baliza verde e entrar na zona de extração para concluir a operação.
 - Esquadrão com Helena, Marcos e Victor, modelos 3D procedurais, acompanhamento em formação, animação simples de caminhada, seleção do hostil vivo mais próximo e fogo de cobertura com verificação de linha de visão.
-- HUD com objetivo, vida e munição.
+- HUD com objetivo, vida e munição, mira central e marcador visual breve de confirmação de acerto.
+- Primeira exportação Android concluída com Godot 4.4.1; APK assinado e verificado pelo workflow do GitHub Actions. A validação final de jogabilidade ainda depende de teste em aparelho Android.
 
 ## Controles
 ### Android / touchscreen
