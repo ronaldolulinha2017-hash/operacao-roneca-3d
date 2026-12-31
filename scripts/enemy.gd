@@ -252,6 +252,9 @@ func _update_health_bar() -> void:
 	var ratio := clampf(float(health) / float(max_health), 0.0, 1.0)
 	health_bar_fill.scale.x = maxf(0.001, ratio)
 	health_bar_fill.position.x = -0.44 * (1.0 - ratio)
+	var fill_material := health_bar_fill.material_override as StandardMaterial3D
+	if is_instance_valid(fill_material):
+		fill_material.albedo_color = Color(0.92, 0.16, 0.10).lerp(Color(0.20, 0.86, 0.30), ratio)
 	health_bar_timer = 2.8
 	health_bar_root.visible = health > 0
 
