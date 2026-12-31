@@ -6,6 +6,8 @@ var mission_phase := 0
 var second_wave_remaining := 0
 var second_wave_timer := 45.0
 var extraction_area: Area3D
+var extraction_light: OmniLight3D
+var extraction_ring: MeshInstance3D
 var status_label: Label
 var ammo_label: Label
 var eliminations_label: Label
@@ -266,6 +268,13 @@ func _process(delta: float) -> void:
 		hit_marker_timer = maxf(0.0, hit_marker_timer - delta)
 		if is_instance_valid(crosshair_label) and hit_marker_timer == 0.0:
 			crosshair_label.text = "+"
+	if mission_phase >= 1 and mission_phase < 3:
+		var beacon_pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.004)
+		if is_instance_valid(extraction_light):
+			extraction_light.light_energy = 0.65 + beacon_pulse * 1.25
+		if is_instance_valid(extraction_ring):
+			var ring_scale := 0.94 + beacon_pulse * 0.12
+			extraction_ring.scale = Vector3(ring_scale, 1.0, ring_scale)
 	if not is_instance_valid(player):
 		return
 	if is_instance_valid(health_label):
@@ -460,24 +469,24 @@ func _build_extraction() -> void:
 	beacon_mat.emission_energy_multiplier = 1.8
 	beacon.material_override = beacon_mat
 	add_child(beacon)
-	var light := OmniLight3D.new()
-	light.position = Vector3(0, 3.0, -18.5)
-	light.light_color = Color(0.12, 1.0, 0.48)
-	light.light_energy = 1.2
-	light.omni_range = 9.0
-	add_child(light)
-	var ring := MeshInstance3D.new()
+	extraction_light = OmniLight3D.new()
+	extraction_light.position = Vector3(0, 3.0, -18.5)
+	extraction_light.light_color = Color(0.12, 1.0, 0.48)
+	extraction_light.light_energy = 1.2
+	extraction_light.omni_range = 9.0
+	add_child(extraction_light)
+	extraction_ring = MeshInstance3D.new()
 	var ring_mesh := TorusMesh.new()
 	ring_mesh.inner_radius = 2.5
 	ring_mesh.outer_radius = 2.8
-	ring.mesh = ring_mesh
-	ring.position = Vector3(0, 0.08, -18.5)
+	extraction_ring.mesh = ring_mesh
+	extraction_ring.position = Vector3(0, 0.08, -18.5)
 	var ring_mat := StandardMaterial3D.new()
 	ring_mat.albedo_color = Color(0.1, 0.8, 0.4)
 	ring_mat.emission_enabled = true
 	ring_mat.emission = Color(0.05, 0.5, 0.2)
-	ring.material_override = ring_mat
-	add_child(ring)
+	extraction_ring.material_override = ring_mat
+	add_child(extraction_ring)
 	extraction_area = Area3D.new()
 	extraction_area.name = "ExtractionZone"
 	extraction_area.position = Vector3(0, 1.0, -18.5)
