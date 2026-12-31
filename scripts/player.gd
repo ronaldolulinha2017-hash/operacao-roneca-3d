@@ -278,6 +278,12 @@ func fire_weapon() -> void:
 	muzzle_flash_time = 0.055
 	var from := camera.global_position
 	var spread := 0.0015 if is_aiming else 0.009
+	var movement_amount := mobile_move.length()
+	var keyboard_amount := Vector2(Input.get_action_strength("move_right") - Input.get_action_strength("move_left"), Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")).length()
+	if maxf(movement_amount, keyboard_amount) > 0.1:
+		spread += 0.0035 if is_aiming else 0.006
+	if is_sprinting:
+		spread += 0.008
 	var shot_direction := -camera.global_transform.basis.z
 	shot_direction += camera.global_transform.basis.x * shot_rng.randf_range(-spread, spread)
 	shot_direction += camera.global_transform.basis.y * shot_rng.randf_range(-spread, spread)
