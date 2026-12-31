@@ -266,6 +266,13 @@ func _process(delta: float) -> void:
 			crosshair_label.text = "+"
 	if not is_instance_valid(player):
 		return
+	if is_instance_valid(health_label):
+		if player.health <= 25:
+			var pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.008)
+			health_label.add_theme_color_override("font_color", Color(1.0, 0.18 + pulse * 0.22, 0.12))
+			health_label.text = "VIDA CRÍTICA: %d" % player.health
+		else:
+			health_label.add_theme_color_override("font_color", Color(0.9, 0.95, 0.86))
 	if mission_phase == 2:
 		second_wave_timer = maxf(0.0, second_wave_timer - delta)
 		if second_wave_timer <= 0.0:
@@ -660,7 +667,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_health_changed(value: int) -> void:
 	if is_instance_valid(health_label):
-		health_label.text = "VIDA: %d" % value
+		health_label.text = "VIDA CRÍTICA: %d" % value if value <= 25 else "VIDA: %d" % value
 
 func _on_ammo_changed(value: int) -> void:
 	if is_instance_valid(ammo_label):
