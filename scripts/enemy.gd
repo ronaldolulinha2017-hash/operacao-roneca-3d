@@ -183,7 +183,7 @@ func _physics_process(delta: float) -> void:
 		look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
 		if attack_timer <= 0.0:
 			attack_timer = 1.2
-			if target.has_method("take_damage"):
+			if target.has_method("take_damage") and _enemy_melee_hits_target():
 				target.take_damage(9)
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -195,6 +195,25 @@ func _physics_process(delta: float) -> void:
 		visual.position.y = absf(sin(walk_phase)) * 0.035
 	else:
 		visual.position.y = move_toward(visual.position.y, 0.0, delta * 0.1)
+
+func _enemy_melee_hits_target() -> bool:
+	# O golpe corpo a corpo exige proximidade real e não acerta automaticamente.
+	var origin := global_position + Vector3(0, 1.0, 0)
+	var destination := target.global_position + Vector3(0, 1.0, 0)
+	var query := PhysicsRayQueryParameters3D.create(origin, destination)
+	query.exclude = [self]
+	var obstruction := get_world_3d().direct_space_state.intersect_ray(query)
+	if not obstruction.is_empty() and obstruction.collider != target:
+		return false
+	var hit_chance := 0.82
+	if target is CharacterBody3D:
+		var target_body := target as CharacterBody3D
+		var speed := Vector2(target_body.velocity.x, target_body.velocity.z).length()
+		if speed > 4.0:
+			hit_chance -= 0.30
+		elif speed > 1.0:
+			hit_chance -= 0.14
+	return randf() < hit_chance
 
 func _enemy_shot_hits_target(distance: float) -> bool:
 	# Tiros inimigos ficam menos precisos a longa distância e contra um jogador em movimento.
