@@ -5,7 +5,7 @@ signal health_changed(value: int)
 signal ammo_changed(value: int)
 signal hit_confirmed
 signal shot_fired
-signal damage_taken
+signal damage_taken(amount: int)
 signal player_defeated
 
 @export var walk_speed := 5.2
