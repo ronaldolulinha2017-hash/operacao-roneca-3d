@@ -567,6 +567,19 @@ func _complete_campaign_mission() -> void:
 	status_label.text = "ZONA SEGURA // ESQUADRÃO RONECA PRONTO PARA A PRÓXIMA OPERAÇÃO"
 	_show_mission_complete_screen()
 
+func _get_accuracy_percent() -> int:
+	return roundi(float(shots_hit) / float(maxi(1, shots_fired)) * 100.0)
+
+func _get_mission_rank() -> String:
+	var accuracy := _get_accuracy_percent()
+	if accuracy >= 85 and total_eliminations >= 9:
+		return "S // LENDÁRIO"
+	if accuracy >= 70:
+		return "A // ELITE"
+	if accuracy >= 50:
+		return "B // OPERACIONAL"
+	return "C // EM TREINAMENTO"
+
 func _show_game_over_screen() -> void:
 	if is_instance_valid(defeat_overlay) or mission_phase == 3:
 		return
@@ -585,9 +598,9 @@ func _show_game_over_screen() -> void:
 	panel.anchor_right = 0.5
 	panel.anchor_bottom = 0.5
 	panel.offset_left = -180
-	panel.offset_top = -105
+	panel.offset_top = -130
 	panel.offset_right = 180
-	panel.offset_bottom = 105
+	panel.offset_bottom = 130
 	defeat_overlay.add_child(panel)
 	var content := VBoxContainer.new()
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -599,7 +612,7 @@ func _show_game_over_screen() -> void:
 	heading.add_theme_color_override("font_color", Color(1.0, 0.22, 0.16))
 	content.add_child(heading)
 	var details := Label.new()
-	details.text = "CAPITÃO RAFAEL FORA DE COMBATE"
+	details.text = "CAPITÃO RAFAEL FORA DE COMBATE\nELIMINAÇÕES: %d // PRECISÃO: %d%%" % [total_eliminations, _get_accuracy_percent()]
 	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(details)
 	var retry := Button.new()
@@ -645,7 +658,7 @@ func _show_mission_complete_screen() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(subtitle)
 	var result := Label.new()
-	result.text = "ELIMINAÇÕES: %d // VIDA: %d\nPRECISÃO: %d%% (%d/%d)" % [total_eliminations, player.health, roundi(float(shots_hit) / float(maxi(1, shots_fired)) * 100.0), shots_hit, shots_fired]
+	result.text = "ELIMINAÇÕES: %d // VIDA: %d\nPRECISÃO: %d%% (%d/%d)\nCLASSIFICAÇÃO: %s" % [total_eliminations, player.health, _get_accuracy_percent(), shots_hit, shots_fired, _get_mission_rank()]
 	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(result)
 	var unlock := Label.new()
