@@ -5,6 +5,7 @@ signal health_changed(value: int)
 signal ammo_changed(value: int)
 signal hit_confirmed
 signal damage_taken
+signal player_defeated
 
 @export var walk_speed := 5.2
 @export var sprint_speed := 8.0
@@ -279,4 +280,4 @@ func take_damage(amount: int) -> void:
 	health_changed.emit(health)
 	damage_taken.emit(amount)
 	if health <= 0:
-		get_tree().reload_current_scene()
+		player_defeated.emit()
