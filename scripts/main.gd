@@ -404,7 +404,7 @@ func _process(delta: float) -> void:
 			if part.name == "Leg_Left" or part.name == "Leg_Right":
 				if ally_is_walking:
 					part.position.y = 0.48 + sin(ally_walk_phases[i] + (0.0 if part.name == "Leg_Left" else PI)) * 0.07
-				else:
+			else:
 				part.position.y = move_toward(part.position.y, 0.48, delta * 0.25)
 			if part.name == "Arm_Left" or part.name == "Arm_Right":
 				var arm_phase := ally_walk_phases[i] + (PI if part.name == "Arm_Right" else 0.0)
