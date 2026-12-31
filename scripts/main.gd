@@ -290,6 +290,13 @@ func _process(delta: float) -> void:
 			_complete_campaign_mission()
 		elif is_instance_valid(objective_label):
 			objective_label.text = "DEFENDA A EXTRAÇÃO: %d s // HOSTIS: %d" % [ceili(second_wave_timer), second_wave_remaining]
+			if second_wave_timer <= 10.0:
+				var warning_pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.012)
+				objective_label.add_theme_color_override("font_color", Color(1.0, 0.18 + warning_pulse * 0.18, 0.08))
+				if is_instance_valid(status_label):
+					status_label.text = "ALERTA: EXTRAÇÃO SOB PRESSÃO // %d SEGUNDOS" % ceili(second_wave_timer)
+			else:
+				objective_label.add_theme_color_override("font_color", Color(0.9, 0.95, 0.86))
 	for i in range(ally_nodes.size()):
 		var ally := ally_nodes[i]
 		if not is_instance_valid(ally):
