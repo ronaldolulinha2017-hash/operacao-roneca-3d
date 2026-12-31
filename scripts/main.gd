@@ -572,7 +572,7 @@ func _complete_campaign_mission() -> void:
 
 func _format_mission_time() -> String:
 	var total_seconds := int(floor(mission_elapsed))
-	return "%02d:%02d" % [total_seconds / 60, total_seconds % 60]
+	return "%02d:%02d" % [int(total_seconds / 60), total_seconds % 60]
 
 func _get_accuracy_percent() -> int:
 	return roundi(float(shots_hit) / float(maxi(1, shots_fired)) * 100.0)
