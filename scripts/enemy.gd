@@ -109,6 +109,25 @@ func _has_line_of_sight() -> bool:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	return hit.is_empty() or hit.collider == target
 
+func _choose_combat_strafe(flat_direction: Vector3) -> Vector3:
+	# Verifica os dois lados antes de se deslocar lateralmente durante o tiroteio.
+	var side := Vector3(-flat_direction.z, 0.0, flat_direction.x)
+	var origin := global_position + Vector3(0, 0.95, 0)
+	var space := get_world_3d().direct_space_state
+	var left_query := PhysicsRayQueryParameters3D.create(origin, origin + side * 1.35)
+	left_query.exclude = [self]
+	var right_query := PhysicsRayQueryParameters3D.create(origin, origin - side * 1.35)
+	right_query.exclude = [self]
+	var left_blocked := not space.intersect_ray(left_query).is_empty()
+	var right_blocked := not space.intersect_ray(right_query).is_empty()
+	if left_blocked and not right_blocked:
+		return -side
+	if right_blocked and not left_blocked:
+		return side
+	if left_blocked and right_blocked:
+		return Vector3.ZERO
+	return side * strafe_direction
+
 func _turn_toward_direction(direction: Vector3, delta: float, turn_speed: float) -> void:
 	var flat_direction := Vector3(direction.x, 0.0, direction.z)
 	if flat_direction.length_squared() < 0.0001:
@@ -175,7 +194,7 @@ func _physics_process(delta: float) -> void:
 		if strafe_timer <= 0.0:
 			strafe_timer = 1.0 + randf() * 1.4
 			strafe_direction *= -1.0 if randf() < 0.72 else 1.0
-		var lateral := Vector3(-flat_direction.z, 0.0, flat_direction.x) * strafe_direction
+		var lateral := _choose_combat_strafe(flat_direction)
 		var movement := lateral * 0.72
 		if health <= 25 and distance < 10.0:
 			# Feridos recuam apenas quando o jogador está perto; não fogem para longe do combate.
