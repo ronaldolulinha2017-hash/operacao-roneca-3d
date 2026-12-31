@@ -20,6 +20,7 @@ var damage_flash_timer := 0.0
 var damage_overlay: ColorRect
 var victory_overlay: ColorRect
 var pause_overlay: ColorRect
+var hud_layer: CanvasLayer
 var enemy_container: Node3D
 var ally_nodes: Array[Node3D] = []
 var ally_fire_timers: Array[float] = []
@@ -551,7 +552,7 @@ func _show_mission_complete_screen() -> void:
 	victory_overlay.anchor_right = 1.0
 	victory_overlay.anchor_bottom = 1.0
 	victory_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(victory_overlay)
+	hud_layer.add_child(victory_overlay)
 	var panel := PanelContainer.new()
 	panel.anchor_left = 0.5
 	panel.anchor_top = 0.5
@@ -599,8 +600,9 @@ func _restart_mission() -> void:
 	get_tree().reload_current_scene()
 
 func _build_hud() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
+	hud_layer = CanvasLayer.new()
+	add_child(hud_layer)
+	var layer := hud_layer
 	var panel := PanelContainer.new()
 	panel.position = Vector2(18, 16)
 	panel.size = Vector2(340, 128)
@@ -775,7 +777,7 @@ func _show_pause_menu() -> void:
 	pause_overlay.color = Color(0.01, 0.025, 0.02, 0.86)
 	pause_overlay.anchor_right = 1.0
 	pause_overlay.anchor_bottom = 1.0
-	add_child(pause_overlay)
+	hud_layer.add_child(pause_overlay)
 	var panel := PanelContainer.new()
 	panel.anchor_left = 0.5
 	panel.anchor_top = 0.5
