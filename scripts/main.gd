@@ -173,6 +173,7 @@ func _build_player() -> void:
 	add_child(player)
 	player.health_changed.connect(_on_health_changed)
 	player.ammo_changed.connect(_on_ammo_changed)
+	player.reload_state_changed.connect(_on_reload_state_changed)
 	player.hit_confirmed.connect(_on_hit_confirmed)
 	player.headshot_confirmed.connect(_on_headshot_confirmed)
 	player.shot_fired.connect(_on_shot_fired)
@@ -948,6 +949,16 @@ func _on_health_changed(value: int) -> void:
 func _on_ammo_changed(value: int) -> void:
 	if is_instance_valid(ammo_label):
 		ammo_label.text = "MUNIÇÃO: %d / %d" % [value, player.reserve_ammo]
+
+func _on_reload_state_changed(is_reloading: bool) -> void:
+	if not is_instance_valid(ammo_label):
+		return
+	if is_reloading:
+		ammo_label.text = "RECARREGANDO..."
+		ammo_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.28))
+	else:
+		ammo_label.text = "MUNIÇÃO: %d / %d" % [player.ammo, player.reserve_ammo]
+		ammo_label.add_theme_color_override("font_color", Color(0.92, 0.96, 0.84))
 
 func _on_shot_fired() -> void:
 	shots_fired += 1
