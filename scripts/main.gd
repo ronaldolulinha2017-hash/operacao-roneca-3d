@@ -459,10 +459,6 @@ func _process(delta: float) -> void:
 				var breathing_phase := float(Time.get_ticks_msec()) * 0.0022 + float(i) * 1.7
 				var breathing_amount := sin(breathing_phase) * (0.012 if ally_is_walking else 0.022)
 				part.scale.y = 1.0 + breathing_amount
-			if part.name == "Head":
-				var scan_phase := float(Time.get_ticks_msec()) * 0.00075 + float(i) * 2.1
-				var scan_amount := sin(scan_phase) * (0.07 if ally_is_walking else 0.16)
-				part.rotation.y = move_toward(part.rotation.y, scan_amount, delta * 0.45)
 
 		# O aliado procura o hostil vivo mais próximo e oferece fogo de cobertura.
 		var nearest_enemy: RonecaEnemy
@@ -490,6 +486,14 @@ func _process(delta: float) -> void:
 				if threat_score < nearest_distance:
 					nearest_distance = threat_score
 					nearest_enemy = candidate
+
+		var squad_head := ally.get_node_or_null("Head") as MeshInstance3D
+		if is_instance_valid(squad_head):
+			var head_target_yaw := 0.0
+			if not is_instance_valid(nearest_enemy):
+				var scan_phase := float(Time.get_ticks_msec()) * 0.00075 + float(i) * 2.1
+				head_target_yaw = sin(scan_phase) * (0.07 if ally_is_walking else 0.16)
+			squad_head.rotation.y = move_toward(squad_head.rotation.y, head_target_yaw, delta * 0.45)
 
 		if is_instance_valid(nearest_enemy):
 			var aim_point := nearest_enemy.global_position + Vector3(0, 1.15, 0)
