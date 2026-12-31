@@ -791,18 +791,37 @@ func _load_campaign_progress() -> void:
 	best_mission_rank = str(campaign_progress.get_value("campaign", "best_mission_rank", "NENHUMA"))
 
 func _save_campaign_result() -> void:
-	var first_completion := missions_completed == 0
-	missions_completed = maxi(missions_completed, 1)
-	if best_mission_time <= 0.0 or mission_elapsed < best_mission_time:
+	# Registra cada conclusão, mas preserva recordes anteriores quando a repetição é pior.
+	missions_completed += 1
+	var current_rank := _get_mission_rank()
+	var is_new_best_time := best_mission_time <= 0.0 or mission_elapsed < best_mission_time
+	if is_new_best_time:
 		best_mission_time = mission_elapsed
-	best_mission_rank = _get_mission_rank()
+	if _get_rank_score(current_rank) > _get_rank_score(best_mission_rank):
+		best_mission_rank = current_rank
 	campaign_progress.set_value("campaign", "missions_completed", missions_completed)
 	campaign_progress.set_value("campaign", "best_mission_time", best_mission_time)
 	campaign_progress.set_value("campaign", "best_mission_rank", best_mission_rank)
+	campaign_progress.set_value("campaign", "last_mission_time", mission_elapsed)
+	campaign_progress.set_value("campaign", "last_mission_rank", current_rank)
 	campaign_progress.set_value("campaign", "mission_01_unlocked", true)
 	var save_error := campaign_progress.save("user://campaign_progress.cfg")
 	if save_error != OK:
 		push_warning("Não foi possível salvar o progresso da campanha: %s" % save_error)
+
+
+func _get_rank_score(rank: String) -> int:
+	match rank:
+		"S // LENDÁRIO":
+			return 4
+		"A // ELITE":
+			return 3
+		"B // OPERACIONAL":
+			return 2
+		"C // EM TREINAMENTO":
+			return 1
+		_:
+			return 0
 
 func _format_mission_time() -> String:
 	var total_seconds := int(floor(mission_elapsed))
@@ -909,7 +928,7 @@ func _show_mission_complete_screen() -> void:
 	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(result)
 	var unlock := Label.new()
-	unlock.text = "CAMPANHA DESBLOQUEADA // MISSÕES CONCLUÍDAS: %d" % missions_completed
+	unlock.text = "CAMPANHA DESBLOQUEADA // CONCLUSÕES REGISTRADAS: %d" % missions_completed
 	unlock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	unlock.add_theme_color_override("font_color", Color(0.95, 0.78, 0.32))
 	content.add_child(unlock)
