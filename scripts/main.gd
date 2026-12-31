@@ -279,6 +279,19 @@ func _move_ally_with_obstacle_avoidance(ally: Node3D, destination: Vector3, delt
 			direction = side if int(ally.get_instance_id()) % 2 == 0 else -side
 		else:
 			return current
+	# Mantém espaço entre Helena, Marcos e Victor para evitar que atravessem uns aos outros.
+	var separation := Vector3.ZERO
+	for other in ally_nodes:
+		if not is_instance_valid(other) or other == ally:
+			continue
+		var away := current - other.global_position
+		away.y = 0.0
+		var ally_distance := away.length()
+		if ally_distance > 0.01 and ally_distance < 1.45:
+			var strength := (1.45 - ally_distance) / 1.45
+			separation += away.normalized() * strength
+	if separation.length() > 0.01:
+		direction = (direction + separation.normalized() * 0.72).normalized()
 	var step := direction * minf(delta * follow_speed, offset.length())
 	return current + step
 
