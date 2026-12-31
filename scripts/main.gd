@@ -14,6 +14,7 @@ var eliminations_label: Label
 var accuracy_label: Label
 var mission_timer_label: Label
 var damage_taken_label: Label
+var headshots_label: Label
 var total_eliminations := 0
 var total_damage_taken := 0
 var shots_fired := 0
@@ -728,7 +729,10 @@ func _build_hud() -> void:
 	damage_taken_label = Label.new()
 	damage_taken_label.text = "DANO SOFRIDO: 0"
 	vbox.add_child(damage_taken_label)
-	panel.custom_minimum_size = Vector2(340, 170)
+	headshots_label = Label.new()
+	headshots_label.text = "TIROS NA CABEÇA: 0"
+	vbox.add_child(headshots_label)
+	panel.custom_minimum_size = Vector2(340, 190)
 	var pause_button := Button.new()
 	pause_button.text = "PAUSAR"
 	pause_button.anchor_left = 1.0
@@ -953,6 +957,8 @@ func _on_headshot_confirmed() -> void:
 	if is_instance_valid(crosshair_label):
 		crosshair_label.text = "✦"
 		crosshair_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.2))
+	if is_instance_valid(headshots_label):
+		headshots_label.text = "TIROS NA CABEÇA: %d" % headshots
 	if is_instance_valid(status_label):
 		status_label.text = "TIRO NA CABEÇA // DANO CRÍTICO"
 
