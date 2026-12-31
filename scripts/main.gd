@@ -234,6 +234,15 @@ func _build_ally_model(root: Node3D, callsign: String, uniform_color: Color) -> 
 	helmet.material_override = dark
 	root.add_child(helmet)
 	_add_box(root, Vector3(0, 1.2, 0.27), Vector3(0.42, 0.56, 0.2), Color(0.04, 0.055, 0.045), false)
+	# Detalhes de colete tático e proteção individual dos aliados.
+	_add_box(root, Vector3(0, 1.34, 0.255), Vector3(0.48, 0.30, 0.055), Color(0.12, 0.15, 0.12), false)
+	_add_box(root, Vector3(-0.25, 1.42, 0.015), Vector3(0.20, 0.22, 0.30), uniform_color.darkened(0.12), false)
+	_add_box(root, Vector3(0.25, 1.42, 0.015), Vector3(0.20, 0.22, 0.30), uniform_color.darkened(0.12), false)
+	for pouch_x in [-0.16, 0.0, 0.16]:
+		_add_box(root, Vector3(pouch_x, 1.08, 0.265), Vector3(0.12, 0.16, 0.08), Color(0.09, 0.11, 0.085), false)
+	for knee_x in [-0.21, 0.21]:
+		_add_box(root, Vector3(knee_x, 0.48, 0.17), Vector3(0.22, 0.18, 0.08), Color(0.075, 0.085, 0.07), false)
+	_add_box(root, Vector3(0.0, 1.54, 0.235), Vector3(0.12, 0.08, 0.035), Color(0.62, 0.67, 0.48), false)
 	_add_box(root, Vector3(0.24, 1.02, -0.34), Vector3(0.10, 0.10, 0.68), Color(0.045, 0.05, 0.045), false)
 	# Rifle visível em terceira pessoa, alinhado ao eixo frontal do soldado.
 	_add_box(root, Vector3(0.31, 1.08, -0.30), Vector3(0.18, 0.22, 0.34), Color(0.055, 0.065, 0.055), false)
