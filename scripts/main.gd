@@ -288,6 +288,7 @@ func _process(delta: float) -> void:
 		hit_marker_timer = maxf(0.0, hit_marker_timer - delta)
 		if is_instance_valid(crosshair_label) and hit_marker_timer == 0.0:
 			crosshair_label.text = "+"
+			crosshair_label.add_theme_color_override("font_color", Color(0.92, 0.96, 0.84, 0.92))
 	if mission_phase >= 1 and mission_phase < 3:
 		var beacon_pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.004)
 		if is_instance_valid(extraction_light):
