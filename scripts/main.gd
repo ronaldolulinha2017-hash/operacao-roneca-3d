@@ -24,6 +24,8 @@ var mission_elapsed := 0.0
 var missions_completed := 0
 var best_mission_time := 0.0
 var best_mission_rank := "NENHUMA"
+var career_total_eliminations := 0
+var career_total_headshots := 0
 var campaign_progress := ConfigFile.new()
 var health_label: Label
 var objective_label: Label
@@ -817,6 +819,8 @@ func _load_campaign_progress() -> void:
 	missions_completed = int(campaign_progress.get_value("campaign", "missions_completed", 0))
 	best_mission_time = float(campaign_progress.get_value("campaign", "best_mission_time", 0.0))
 	best_mission_rank = str(campaign_progress.get_value("campaign", "best_mission_rank", "NENHUMA"))
+	career_total_eliminations = int(campaign_progress.get_value("campaign", "career_total_eliminations", 0))
+	career_total_headshots = int(campaign_progress.get_value("campaign", "career_total_headshots", 0))
 
 func _save_campaign_result() -> void:
 	# Registra cada conclusão, mas preserva recordes anteriores quando a repetição é pior.
@@ -832,6 +836,10 @@ func _save_campaign_result() -> void:
 	campaign_progress.set_value("campaign", "best_mission_rank", best_mission_rank)
 	campaign_progress.set_value("campaign", "last_mission_time", mission_elapsed)
 	campaign_progress.set_value("campaign", "last_mission_rank", current_rank)
+	career_total_eliminations += total_eliminations
+	career_total_headshots += headshots
+	campaign_progress.set_value("campaign", "career_total_eliminations", career_total_eliminations)
+	campaign_progress.set_value("campaign", "career_total_headshots", career_total_headshots)
 	campaign_progress.set_value("campaign", "mission_01_unlocked", true)
 	var save_error := campaign_progress.save("user://campaign_progress.cfg")
 	if save_error != OK:
@@ -961,7 +969,7 @@ func _show_mission_complete_screen() -> void:
 	unlock.add_theme_color_override("font_color", Color(0.95, 0.78, 0.32))
 	content.add_child(unlock)
 	var footer := Label.new()
-	footer.text = "MELHOR TEMPO: %s // MELHOR CLASSIFICAÇÃO: %s" % [_format_saved_time(), best_mission_rank]
+	footer.text = "RECORDE: %s // MELHOR: %s\nCARREIRA: %d ELIMINAÇÕES // %d HEADSHOTS" % [_format_saved_time(), best_mission_rank, career_total_eliminations, career_total_headshots]
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(footer)
 	var replay_button := Button.new()
